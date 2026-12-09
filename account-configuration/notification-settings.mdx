@@ -110,11 +110,31 @@ Looking for the **IP conflict banner** switch? It's on the **Documents** tab. Se
 | Switch | What it does | Default |
 |---|---|---|
 | **Candidate: Reference has been added** | Emails the candidate when a user adds a reference for them. | Off |
-| **Candidate reference pending notification** | Emails the candidate when one of their references still hasn't responded. Its wording is the **Candidate: Reference response still pending** template on the **Emails** tab, shown only while this is on. | On |
-| **Candidate: Reference is completed** | Emails the candidate when a reference is completed. | On |
+| **Candidate reference status summary** | Emails the candidate a list of their references and where each one stands, at most once a day. See [Reference status summary](#reference-status-summary). | On |
 | **Candidate: Notify Reference Contact Errors** | Emails the candidate when an email or text to one of their references can't be delivered, so they can correct it. Only sent when someone on your team is also notified about that failure. | Off |
 
 See [Email and text delivery](/candidates-reference-requests/email-and-text-delivery).
+
+### Reference status summary
+
+The summary is a single email that lists each of the candidate's references as **Completed**, **Pending** or **Declined**. Its subject reads *Your references: 1 of 3 completed*. It replaces the separate emails candidates used to get when a reference was still pending and when a reference was completed.
+
+![SCREENSHOT(notification-settings-status-summary-email): A reference status summary email listing three references, one Completed, one Pending and one Declined](/images/placeholder.png)
+
+When it's sent:
+
+- **Around the time of day the candidate submitted their references.** If you added the references yourself, it's the time the first one was added.
+- **Up to three times while a reference is pending**, on the same dates as your [automatic reminders](/candidates-reference-requests/reminders-and-cadence). It follows your **Reminders Rate** and **Skip Reminders during the weekend**.
+- **On any day a reference completes or declines**, including a last email once every reference has answered.
+- **At most once a day.**
+
+The summary lists only the references from the candidate's latest request, so references from an earlier request aren't reported again. It isn't sent to a candidate with no email address or with reminders switched off (see [Turn reminders off for one person](/candidates-reference-requests/reminders-and-cadence#turn-reminders-off-for-one-person)).
+
+You can change the wording on the **Emails** tab, in the **Candidate: Reference status summary** card. See [Customize emails, text messages, and pages](/account-configuration/email-text-and-page-templates).
+
+<Note>
+  The summary is on for new accounts. If your candidates were already getting the reference pending or reference completed email, the summary was switched on for you when it launched. Otherwise it starts off.
+</Note>
 
 ## Auto reminders
 
@@ -154,6 +174,12 @@ Each threshold sends one email per contract period and resets when a new period 
   <Accordion title="I don't see a row for an event">
     Rows follow the features your account uses: **Feedback completed** and **Pre-screening completed** need their plugins, **Text message could not be delivered** needs text messages, and **Reference awaiting your review** needs **Reference review configuration**. Contact **hello@vitay.io** if a feature should be available to you.
   </Accordion>
+  <Accordion title="Where did the candidate pending and completed switches go?">
+    The **Candidate reference status summary** replaced them. One email now tells the candidate which references are pending, completed or declined, instead of a separate email for each. See [Reference status summary](#reference-status-summary).
+  </Accordion>
+  <Accordion title="A candidate didn't get a status summary">
+    Check that **Candidate reference status summary** is on, that the candidate has an email address, and that reminders aren't switched off for them. The summary goes out on reminder dates and on days a reference answers, at most once a day, so a day with neither sends nothing.
+  </Accordion>
   <Accordion title="Team notifications could not be loaded">
     Refresh the page. If the table still doesn't load, contact **hello@vitay.io**.
   </Accordion>
@@ -168,4 +194,4 @@ Each threshold sends one email per contract period and resets when a new period 
   <Card title="Email and text delivery" icon="triangle-exclamation" href="/candidates-reference-requests/email-and-text-delivery" />
 </CardGroup>
 
-{/* source: app projects/configuration protected/settings/notifications/settings.notifications.component.{ts,html}; shared/components/notification-matrix/notification-matrix.{component.html,rows.ts}; api app/models/custom_notification.rb (DEFAULT_FLAGS), app/services/notifications/recipient_resolver.rb, app/services/ip_conflict_service.rb, app/workers/unresponsive_notification_worker.rb, app/models/concerns/can_be_unresponsive.rb, app/controllers/api/v3/webhooks/{sendgrid,twilio}_controller.rb, app/models/candidate_report_recipient.rb, app/models/recruiter_reference.rb + feedback.rb (PDF attach), app/services/usage_notification_service.rb, app/models/setting.rb (defaults, enable_usage_notifications) */}
+{/* source: app projects/configuration protected/settings/notifications/settings.notifications.component.{ts,html}; shared/components/notification-matrix/notification-matrix.{component.html,rows.ts}; api app/models/custom_notification.rb (DEFAULT_FLAGS), app/services/notifications/recipient_resolver.rb, app/services/ip_conflict_service.rb, app/workers/unresponsive_notification_worker.rb, app/models/concerns/can_be_unresponsive.rb, app/controllers/api/v3/webhooks/{sendgrid,twilio}_controller.rb, app/models/candidate_report_recipient.rb, app/models/recruiter_reference.rb + feedback.rb (PDF attach), app/services/usage_notification_service.rb, app/models/setting.rb (defaults, enable_usage_notifications); api app/services/reference_status_summary/{cycle,schedule,runner,status_card}.rb, db/migrate/20261209120001 (VIT-1385) */}
