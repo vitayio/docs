@@ -2906,6 +2906,46 @@
         "security": []
       }
     },
+    "/v4/ping": {
+      "get": {
+        "tags": [
+          "ping"
+        ],
+        "operationId": "get_v4_ping",
+        "summary": "Check that the API is up",
+        "description": "Returns `Pong`. It needs no token, so you can use it to check connectivity and the base URL before you sign in.",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "detail": {
+                          "type": "string",
+                          "example": "Pong"
+                        }
+                      },
+                      "required": [
+                        "detail"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v4/profiles/{id}": {
       "get": {
         "tags": [
