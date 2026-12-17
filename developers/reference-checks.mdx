@@ -85,7 +85,20 @@ In `progress`, `pending` counts both `contacted` and `pending` references.
 ## Remind or cancel
 
 - `POST /v1/reference_checks/{id}/remind` reminds the candidate now. It works only while the check is `awaiting_candidate`, at most 10 times per check and 12 hours apart. Vitay's automatic reminders count toward both limits.
-- `POST /v1/reference_checks/{id}/cancel` stops the reminders and closes the forms. Cancelling twice is safe. A completed check can't be cancelled.
+- `POST /v1/reference_checks/{id}/cancel` stops the reminders to the candidate and closes their form. References already contacted can still answer. Cancelling twice is safe. A completed check can't be cancelled.
+
+## Add or change a reference yourself
+
+If you already know who to ask, you don't have to wait for the candidate. These requests need the `references:write` scope.
+
+- `POST /v1/candidates/{id}/references` adds a reference. **Vitay contacts them straight away**, unless the account reviews references first: then the reference is `pending` until a recruiter approves it in Vitay.
+- `PATCH /v1/references/{id}` changes the fields you send. A new email or phone gets the reminders that are still to come. To contact the new address now, send a reminder.
+- `POST /v1/references/{id}/remind` reminds a `contacted` reference, with the same limits as for a candidate.
+- `DELETE /v1/references/{id}` removes a reference, with its answers if it gave any.
+
+A reference you add counts toward the candidate's latest check. If the candidate has no check, its `reference_check_id` is null. A reference that already answered can be removed, but not changed or reminded.
+
+The reference is asked the `question_set_id` you send. Without one, Vitay uses the relationship's own question set, then the check's, then the account's default. `GET /v1/question_sets/{id}` shows the questions in a set.
 
 ## Read the results
 

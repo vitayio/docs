@@ -20,6 +20,9 @@ info:
     5. Read the results: `GET /v1/reference_checks/{id}/references`, or `GET /v1/reference_checks/{id}/report`
        as JSON or as the PDF the Vitay app makes (`Accept: application/pdf`).
 
+    Already know who to ask? `POST /v1/candidates/{id}/references` adds a reference yourself, without waiting
+    for the candidate, and Vitay contacts it at once.
+
     Try it all first with a sandbox key: `POST /v1/sandbox/reference_checks/{id}/simulate` plays the
     candidate and the references, and nothing is sent to anyone.
 
@@ -104,7 +107,8 @@ tags:
 - name: Reference checks
   description: Start a reference check, follow it, cancel it, remind the candidate.
 - name: References
-  description: The people a candidate named, where each one stands, and their answers.
+  description: 'The people who vouch for a candidate: where each one stands, their
+    answers, and adding your own.'
 - name: Reports
   description: A candidate's or a check's results, as JSON or as the PDF the Vitay
     app makes.
@@ -599,6 +603,466 @@ paths:
                   metadata:
                     ats_application_id:
         required: true
+  "/v1/candidates/{candidate_id}/references":
+    parameters:
+    - name: candidate_id
+      in: path
+      schema:
+        type: string
+        format: uuid
+      description: Vitay's id for the candidate.
+      required: true
+    get:
+      summary: List a candidate's references
+      tags:
+      - References
+      operationId: listCandidateReferences
+      security:
+      - bearerAuth:
+        - references:read
+      - apiKeyHeader:
+        - references:read
+      description: |
+        Every reference of the candidate, oldest first: the ones named for any of their reference checks, and the ones
+        added without a check (`reference_check_id` null). The list comes whole (`has_more` is always false). Requires
+        the `references:read` scope.
+      responses:
+        '200':
+          description: The candidate's references
+          content:
+            application/json:
+              examples:
+                references:
+                  value:
+                    object: list
+                    data:
+                    - object: reference
+                      id: 7b2c3d4e-5f6a-4b7c-9d8e-9f0a1b2c3d01
+                      reference_check_id: 5f0a1b2c-3d4e-4f5a-9b6c-7d8e9f0a1b01
+                      candidate_id: 4e9f0a1b-2c3d-4e4f-8a5b-6c7d8e9f0a01
+                      status: completed
+                      relationship:
+                        value: M
+                        label: Manager
+                        category: professional
+                      first_name: Katherine
+                      last_name: Johnson
+                      email: katherine@example.com
+                      phone: "+14155550188"
+                      company: Langley Research
+                      job_title: Engineering manager
+                      candidate_job_title: Software engineer
+                      start_date: '2019-01-07'
+                      end_date: '2023-06-30'
+                      language: en
+                      scores:
+                        overall: 90
+                        behavioural: 80
+                        technical: 100
+                        functional:
+                      answers:
+                      - question_id: 8c3d4e5f-6a7b-4c8d-8e9f-0a1b2c3d4e01
+                        question: How well did Grace work in a team?
+                        group:
+                        category: behavioural
+                        type: rating
+                        value: 4
+                        scale: 5
+                        comment: Always the first to help a colleague.
+                      - question_id: 8c3d4e5f-6a7b-4c8d-8e9f-0a1b2c3d4e02
+                        question: Rate Grace on each of these.
+                        group: Skills
+                        category: technical
+                        type: matrix
+                        scale: 5
+                        comment:
+                        value:
+                        - statement: Code quality
+                          label: Outstanding
+                          rating: 5
+                        - statement: Estimates
+                          label: n/a
+                          rating:
+                      - question_id: 8c3d4e5f-6a7b-4c8d-8e9f-0a1b2c3d4e04
+                        question: Would you hire Grace again?
+                        group:
+                        category: functional
+                        type: text
+                        value: Yes, without hesitation.
+                        scale:
+                        comment:
+                      declined_reason:
+                      declined_at:
+                      created_at: '2026-12-02T09:41:27Z'
+                      updated_at: '2026-12-03T16:20:05Z'
+                      completed_at: '2026-12-03T16:20:05Z'
+                    - object: reference
+                      id: 7b2c3d4e-5f6a-4b7c-9d8e-9f0a1b2c3d02
+                      reference_check_id: 5f0a1b2c-3d4e-4f5a-9b6c-7d8e9f0a1b01
+                      candidate_id: 4e9f0a1b-2c3d-4e4f-8a5b-6c7d8e9f0a01
+                      status: contacted
+                      relationship:
+                        value: C
+                        label: Colleague
+                        category: professional
+                      first_name: Dorothy
+                      last_name: Vaughan
+                      email: dorothy@example.com
+                      phone:
+                      company: Langley Research
+                      job_title: Programmer
+                      candidate_job_title: Software engineer
+                      start_date: '2020-03-02'
+                      end_date:
+                      language: en
+                      scores:
+                        overall:
+                        behavioural:
+                        technical:
+                        functional:
+                      answers: []
+                      declined_reason:
+                      declined_at:
+                      created_at: '2026-12-02T09:41:27Z'
+                      updated_at: '2026-12-02T09:41:27Z'
+                      completed_at:
+                    has_more: false
+                    next_cursor:
+              schema:
+                "$ref": "#/components/schemas/ReferenceList"
+          headers:
+            Request-Id:
+              "$ref": "#/components/headers/RequestId"
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimitLimit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimitRemaining"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimitReset"
+        '401':
+          "$ref": "#/components/responses/Unauthorized"
+        '403':
+          "$ref": "#/components/responses/Forbidden"
+        '404':
+          description: |-
+            No such candidate in this account
+
+            - `not_found`: No candidate with that id in this account.
+          x-problem-codes:
+          - not_found
+          headers:
+            Request-Id:
+              "$ref": "#/components/headers/RequestId"
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimitLimit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimitRemaining"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimitReset"
+          content:
+            application/problem+json:
+              schema:
+                "$ref": "#/components/schemas/Problem"
+              examples:
+                not_found:
+                  summary: not_found
+                  value:
+                    type: https://help.vitay.io/developers/errors#not_found
+                    title: Not Found
+                    status: 404
+                    code: not_found
+                    detail: No candidate with that id in this account.
+                    request_id: 9d4e5f6a-7b8c-4d9e-9f0a-1b2c3d4e5f01
+        '429':
+          "$ref": "#/components/responses/RateLimited"
+        '500':
+          "$ref": "#/components/responses/InternalError"
+    post:
+      summary: Add a reference
+      tags:
+      - References
+      operationId: createReference
+      security:
+      - bearerAuth:
+        - references:write
+      - apiKeyHeader:
+        - references:write
+      parameters:
+      - "$ref": "#/components/parameters/IdempotencyKey"
+      description: |
+        Adds someone you already know will vouch for the candidate, instead of waiting for the candidate to name them.
+        **Vitay contacts the reference at once** by email (and by text when there is a `phone`), then reminds them on
+        its own schedule. If the account reviews references first, the reference is held as `pending` and nobody is
+        contacted until a recruiter approves it in Vitay.
+
+        The reference counts toward the candidate's latest reference check. A candidate without one can have references
+        too: `reference_check_id` is then null.
+
+        Requires the `references:write` scope.
+      responses:
+        '201':
+          description: Added, and contacted unless it is held for review
+          headers:
+            Location:
+              schema:
+                type: string
+                format: uri
+              description: The new reference.
+            Request-Id:
+              "$ref": "#/components/headers/RequestId"
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimitLimit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimitRemaining"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimitReset"
+            Idempotent-Replayed:
+              "$ref": "#/components/headers/IdempotentReplayed"
+          content:
+            application/json:
+              examples:
+                added:
+                  value:
+                    object: reference
+                    id: 7b2c3d4e-5f6a-4b7c-9d8e-9f0a1b2c3d02
+                    reference_check_id: 5f0a1b2c-3d4e-4f5a-9b6c-7d8e9f0a1b01
+                    candidate_id: 4e9f0a1b-2c3d-4e4f-8a5b-6c7d8e9f0a01
+                    status: contacted
+                    relationship:
+                      value: C
+                      label: Colleague
+                      category: professional
+                    first_name: Dorothy
+                    last_name: Vaughan
+                    email: dorothy@example.com
+                    phone:
+                    company: Langley Research
+                    job_title: Programmer
+                    candidate_job_title: Software engineer
+                    start_date: '2020-03-02'
+                    end_date:
+                    language: en
+                    scores:
+                      overall:
+                      behavioural:
+                      technical:
+                      functional:
+                    answers: []
+                    declined_reason:
+                    declined_at:
+                    created_at: '2026-12-02T09:41:27Z'
+                    updated_at: '2026-12-02T09:41:27Z'
+                    completed_at:
+              schema:
+                "$ref": "#/components/schemas/Reference"
+        '400':
+          description: |-
+            The body or a header is not valid
+
+            - `invalid_parameter`: Unknown field(s): surname. This takes: first_name, last_name, email, phone, relationship, company, job_title, candidate_job_title, start_date, end_date, question_set_id, language, recruiter_email.
+            - `invalid_json`: The request body is not valid JSON. Send a JSON object with `Content-Type: application/json`.
+            - `invalid_idempotency_key`: The Idempotency-Key header must be at most 255 characters. A UUID works well.
+          x-problem-codes:
+          - invalid_parameter
+          - invalid_json
+          - invalid_idempotency_key
+          headers:
+            Request-Id:
+              "$ref": "#/components/headers/RequestId"
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimitLimit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimitRemaining"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimitReset"
+            Idempotent-Replayed:
+              "$ref": "#/components/headers/IdempotentReplayed"
+          content:
+            application/problem+json:
+              schema:
+                "$ref": "#/components/schemas/Problem"
+              examples:
+                invalid_parameter:
+                  summary: invalid_parameter
+                  value:
+                    type: https://help.vitay.io/developers/errors#invalid_parameter
+                    title: Bad Request
+                    status: 400
+                    code: invalid_parameter
+                    detail: 'Unknown field(s): surname. This takes: first_name, last_name,
+                      email, phone, relationship, company, job_title, candidate_job_title,
+                      start_date, end_date, question_set_id, language, recruiter_email.'
+                    request_id: 9d4e5f6a-7b8c-4d9e-9f0a-1b2c3d4e5f01
+                    errors:
+                    - field: surname
+                      code: invalid
+                      message: 'Unknown field(s): surname. This takes: first_name,
+                        last_name, email, phone, relationship, company, job_title,
+                        candidate_job_title, start_date, end_date, question_set_id,
+                        language, recruiter_email.'
+                invalid_json:
+                  summary: invalid_json
+                  value:
+                    type: https://help.vitay.io/developers/errors#invalid_json
+                    title: Bad Request
+                    status: 400
+                    code: invalid_json
+                    detail: 'The request body is not valid JSON. Send a JSON object
+                      with `Content-Type: application/json`.'
+                    request_id: 9d4e5f6a-7b8c-4d9e-9f0a-1b2c3d4e5f01
+                invalid_idempotency_key:
+                  summary: invalid_idempotency_key
+                  value:
+                    type: https://help.vitay.io/developers/errors#invalid_idempotency_key
+                    title: Bad Request
+                    status: 400
+                    code: invalid_idempotency_key
+                    detail: The Idempotency-Key header must be at most 255 characters.
+                      A UUID works well.
+                    request_id: 9d4e5f6a-7b8c-4d9e-9f0a-1b2c3d4e5f01
+        '401':
+          "$ref": "#/components/responses/Unauthorized"
+        '403':
+          "$ref": "#/components/responses/Forbidden"
+        '404':
+          description: |-
+            No such candidate in this account
+
+            - `not_found`: No candidate with that id in this account.
+          x-problem-codes:
+          - not_found
+          headers:
+            Request-Id:
+              "$ref": "#/components/headers/RequestId"
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimitLimit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimitRemaining"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimitReset"
+            Idempotent-Replayed:
+              "$ref": "#/components/headers/IdempotentReplayed"
+          content:
+            application/problem+json:
+              schema:
+                "$ref": "#/components/schemas/Problem"
+              examples:
+                not_found:
+                  summary: not_found
+                  value:
+                    type: https://help.vitay.io/developers/errors#not_found
+                    title: Not Found
+                    status: 404
+                    code: not_found
+                    detail: No candidate with that id in this account.
+                    request_id: 9d4e5f6a-7b8c-4d9e-9f0a-1b2c3d4e5f01
+        '409':
+          description: |-
+            The Idempotency-Key conflicts
+
+            - `idempotency_key_reused`: This Idempotency-Key was already used for a different request in the last 24 hours. Send a new key for a new request.
+            - `idempotency_request_in_progress`: A request with this Idempotency-Key is still being processed. Retry in a moment to get its result.
+          x-problem-codes:
+          - idempotency_key_reused
+          - idempotency_request_in_progress
+          headers:
+            Retry-After:
+              description: Seconds to wait before retrying. Sent with `idempotency_request_in_progress`.
+              schema:
+                type: integer
+              required: false
+            Request-Id:
+              "$ref": "#/components/headers/RequestId"
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimitLimit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimitRemaining"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimitReset"
+            Idempotent-Replayed:
+              "$ref": "#/components/headers/IdempotentReplayed"
+          content:
+            application/problem+json:
+              schema:
+                "$ref": "#/components/schemas/Problem"
+              examples:
+                idempotency_key_reused:
+                  summary: idempotency_key_reused
+                  value:
+                    type: https://help.vitay.io/developers/errors#idempotency_key_reused
+                    title: Conflict
+                    status: 409
+                    code: idempotency_key_reused
+                    detail: This Idempotency-Key was already used for a different
+                      request in the last 24 hours. Send a new key for a new request.
+                    request_id: 9d4e5f6a-7b8c-4d9e-9f0a-1b2c3d4e5f01
+                idempotency_request_in_progress:
+                  summary: idempotency_request_in_progress
+                  value:
+                    type: https://help.vitay.io/developers/errors#idempotency_request_in_progress
+                    title: Conflict
+                    status: 409
+                    code: idempotency_request_in_progress
+                    detail: A request with this Idempotency-Key is still being processed.
+                      Retry in a moment to get its result.
+                    request_id: 9d4e5f6a-7b8c-4d9e-9f0a-1b2c3d4e5f01
+        '422':
+          description: |-
+            A field is missing or not valid; nothing was saved
+
+            - `validation_failed`: Fix these fields and retry: last_name.
+          x-problem-codes:
+          - validation_failed
+          headers:
+            Request-Id:
+              "$ref": "#/components/headers/RequestId"
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimitLimit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimitRemaining"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimitReset"
+            Idempotent-Replayed:
+              "$ref": "#/components/headers/IdempotentReplayed"
+          content:
+            application/problem+json:
+              schema:
+                "$ref": "#/components/schemas/Problem"
+              examples:
+                validation_failed:
+                  summary: validation_failed
+                  value:
+                    type: https://help.vitay.io/developers/errors#validation_failed
+                    title: Unprocessable Content
+                    status: 422
+                    code: validation_failed
+                    detail: 'Fix these fields and retry: last_name.'
+                    request_id: 9d4e5f6a-7b8c-4d9e-9f0a-1b2c3d4e5f01
+                    errors:
+                    - field: last_name
+                      code: blank
+                      message: last_name can't be blank
+        '429':
+          "$ref": "#/components/responses/RateLimited"
+        '500':
+          "$ref": "#/components/responses/InternalError"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/ReferenceInput"
+            examples:
+              reference:
+                summary: Add a manager
+                value:
+                  first_name: Dorothy
+                  last_name: Vaughan
+                  email: dorothy@example.com
+                  relationship: C
+                  company: Langley Research
+                  job_title: Programmer
+                  start_date: '2020-03-02'
+        required: true
   "/v1/candidates/{candidate_id}/report":
     parameters:
     - name: candidate_id
@@ -937,6 +1401,7 @@ paths:
                     - reference_checks:read
                     - reference_checks:write
                     - references:read
+                    - references:write
                     - reports:read
                     - question_sets:read
                     - recruiters:read
@@ -968,6 +1433,7 @@ paths:
                     - reference_checks:read
                     - reference_checks:write
                     - references:read
+                    - references:write
                     - reports:read
                     - question_sets:read
                     - recruiters:read
@@ -1142,6 +1608,125 @@ paths:
           "$ref": "#/components/responses/Unauthorized"
         '403':
           "$ref": "#/components/responses/Forbidden"
+        '429':
+          "$ref": "#/components/responses/RateLimited"
+        '500':
+          "$ref": "#/components/responses/InternalError"
+  "/v1/question_sets/{id}":
+    parameters:
+    - name: id
+      in: path
+      schema:
+        type: string
+        format: uuid
+      description: Vitay's id for the question set.
+      required: true
+    get:
+      summary: Get a question set
+      tags:
+      - Lookups
+      operationId: getQuestionSet
+      security:
+      - bearerAuth:
+        - question_sets:read
+      - apiKeyHeader:
+        - question_sets:read
+      description: |
+        One of the account's active reference question sets with every question in it, so you can show what a reference
+        will be asked or match answers to questions (`question_id` on an answer). Requires the `question_sets:read`
+        scope.
+      responses:
+        '200':
+          description: The question set
+          content:
+            application/json:
+              examples:
+                question_set:
+                  value:
+                    object: question_set
+                    id: 6a1b2c3d-4e5f-4a6b-8c7d-8e9f0a1b2c01
+                    title: Standard reference
+                    default: true
+                    languages:
+                    - en
+                    created_at: '2026-12-01T14:03:11Z'
+                    updated_at: '2026-12-03T16:20:05Z'
+                    questions:
+                    - group:
+                      language: en
+                      options: []
+                      columns: []
+                      id: 8c3d4e5f-6a7b-4c8d-8e9f-0a1b2c3d4e01
+                      question: How well did they work in a team?
+                      category: behavioural
+                      type: rating
+                    - group: Skills
+                      language: en
+                      options:
+                      - Code quality
+                      - Estimates
+                      columns:
+                      - label: Needs work
+                        rating: 1
+                      - label: Outstanding
+                        rating: 5
+                      id: 8c3d4e5f-6a7b-4c8d-8e9f-0a1b2c3d4e02
+                      question: Rate them on each of these.
+                      category: technical
+                      type: matrix
+                    - group:
+                      language: en
+                      options: []
+                      columns: []
+                      id: 8c3d4e5f-6a7b-4c8d-8e9f-0a1b2c3d4e04
+                      question: Would you hire them again?
+                      category: functional
+                      type: text
+              schema:
+                "$ref": "#/components/schemas/QuestionSetDetail"
+          headers:
+            Request-Id:
+              "$ref": "#/components/headers/RequestId"
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimitLimit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimitRemaining"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimitReset"
+        '401':
+          "$ref": "#/components/responses/Unauthorized"
+        '403':
+          "$ref": "#/components/responses/Forbidden"
+        '404':
+          description: |-
+            No such question set in this account
+
+            - `not_found`: No question set with that id in this account.
+          x-problem-codes:
+          - not_found
+          headers:
+            Request-Id:
+              "$ref": "#/components/headers/RequestId"
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimitLimit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimitRemaining"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimitReset"
+          content:
+            application/problem+json:
+              schema:
+                "$ref": "#/components/schemas/Problem"
+              examples:
+                not_found:
+                  summary: not_found
+                  value:
+                    type: https://help.vitay.io/developers/errors#not_found
+                    title: Not Found
+                    status: 404
+                    code: not_found
+                    detail: No question set with that id in this account.
+                    request_id: 9d4e5f6a-7b8c-4d9e-9f0a-1b2c3d4e5f01
         '429':
           "$ref": "#/components/responses/RateLimited"
         '500':
@@ -1895,9 +2480,10 @@ paths:
       parameters:
       - "$ref": "#/components/parameters/IdempotencyKey"
       description: |
-        Stops a check: Vitay sends no more reminders, and the candidate's and references' forms close. Cancelling a
-        cancelled check returns it unchanged, so a retry is safe. A completed check cannot be cancelled. Requires the
-        `reference_checks:write` scope.
+        Stops asking the candidate: Vitay sends them no more reminders, and their form closes. References already
+        contacted can still answer; remove one with `DELETE /v1/references/{id}`. Cancelling a cancelled check returns
+        it unchanged, so a retry is safe. A completed check cannot be cancelled. Requires the `reference_checks:write`
+        scope.
       responses:
         '200':
           description: The cancelled reference check
@@ -2886,6 +3472,594 @@ paths:
           "$ref": "#/components/responses/RateLimited"
         '500':
           "$ref": "#/components/responses/InternalError"
+    patch:
+      summary: Change a reference
+      tags:
+      - References
+      operationId: updateReference
+      security:
+      - bearerAuth:
+        - references:write
+      - apiKeyHeader:
+        - references:write
+      description: |
+        Changes the fields you send and leaves the rest. Changing the `email` or `phone` moves the automatic reminders
+        to the new one; send the request there right away with `POST /v1/references/{id}/remind`. A reference that
+        already completed or declined can't be changed. Requires the `references:write` scope.
+      parameters: []
+      responses:
+        '200':
+          description: The changed reference
+          content:
+            application/json:
+              examples:
+                changed:
+                  value:
+                    object: reference
+                    id: 7b2c3d4e-5f6a-4b7c-9d8e-9f0a1b2c3d02
+                    reference_check_id: 5f0a1b2c-3d4e-4f5a-9b6c-7d8e9f0a1b01
+                    candidate_id: 4e9f0a1b-2c3d-4e4f-8a5b-6c7d8e9f0a01
+                    status: contacted
+                    relationship:
+                      value: C
+                      label: Colleague
+                      category: professional
+                    first_name: Dorothy
+                    last_name: Vaughan
+                    email: dorothy.vaughan@example.com
+                    phone:
+                    company: Langley Research
+                    job_title: Programmer
+                    candidate_job_title: Software engineer
+                    start_date: '2020-03-02'
+                    end_date:
+                    language: en
+                    scores:
+                      overall:
+                      behavioural:
+                      technical:
+                      functional:
+                    answers: []
+                    declined_reason:
+                    declined_at:
+                    created_at: '2026-12-02T09:41:27Z'
+                    updated_at: '2026-12-02T09:41:27Z'
+                    completed_at:
+              schema:
+                "$ref": "#/components/schemas/Reference"
+          headers:
+            Request-Id:
+              "$ref": "#/components/headers/RequestId"
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimitLimit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimitRemaining"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimitReset"
+        '400':
+          description: |-
+            The body is not valid
+
+            - `invalid_parameter`: Unknown field(s): surname. This takes: first_name, last_name, email, phone, relationship, company, job_title, candidate_job_title, start_date, end_date.
+            - `invalid_json`: The request body is not valid JSON. Send a JSON object with `Content-Type: application/json`.
+          x-problem-codes:
+          - invalid_parameter
+          - invalid_json
+          headers:
+            Request-Id:
+              "$ref": "#/components/headers/RequestId"
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimitLimit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimitRemaining"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimitReset"
+          content:
+            application/problem+json:
+              schema:
+                "$ref": "#/components/schemas/Problem"
+              examples:
+                invalid_parameter:
+                  summary: invalid_parameter
+                  value:
+                    type: https://help.vitay.io/developers/errors#invalid_parameter
+                    title: Bad Request
+                    status: 400
+                    code: invalid_parameter
+                    detail: 'Unknown field(s): surname. This takes: first_name, last_name,
+                      email, phone, relationship, company, job_title, candidate_job_title,
+                      start_date, end_date.'
+                    request_id: 9d4e5f6a-7b8c-4d9e-9f0a-1b2c3d4e5f01
+                    errors:
+                    - field: surname
+                      code: invalid
+                      message: 'Unknown field(s): surname. This takes: first_name,
+                        last_name, email, phone, relationship, company, job_title,
+                        candidate_job_title, start_date, end_date.'
+                invalid_json:
+                  summary: invalid_json
+                  value:
+                    type: https://help.vitay.io/developers/errors#invalid_json
+                    title: Bad Request
+                    status: 400
+                    code: invalid_json
+                    detail: 'The request body is not valid JSON. Send a JSON object
+                      with `Content-Type: application/json`.'
+                    request_id: 9d4e5f6a-7b8c-4d9e-9f0a-1b2c3d4e5f01
+        '401':
+          "$ref": "#/components/responses/Unauthorized"
+        '403':
+          "$ref": "#/components/responses/Forbidden"
+        '404':
+          description: |-
+            No such reference in this account
+
+            - `not_found`: No reference with that id in this account.
+          x-problem-codes:
+          - not_found
+          headers:
+            Request-Id:
+              "$ref": "#/components/headers/RequestId"
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimitLimit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimitRemaining"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimitReset"
+          content:
+            application/problem+json:
+              schema:
+                "$ref": "#/components/schemas/Problem"
+              examples:
+                not_found:
+                  summary: not_found
+                  value:
+                    type: https://help.vitay.io/developers/errors#not_found
+                    title: Not Found
+                    status: 404
+                    code: not_found
+                    detail: No reference with that id in this account.
+                    request_id: 9d4e5f6a-7b8c-4d9e-9f0a-1b2c3d4e5f01
+        '409':
+          description: |-
+            The reference already answered
+
+            - `reference_already_answered`: This reference already completed or declined its form and can no longer be changed.
+          x-problem-codes:
+          - reference_already_answered
+          headers:
+            Request-Id:
+              "$ref": "#/components/headers/RequestId"
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimitLimit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimitRemaining"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimitReset"
+          content:
+            application/problem+json:
+              schema:
+                "$ref": "#/components/schemas/Problem"
+              examples:
+                reference_already_answered:
+                  summary: reference_already_answered
+                  value:
+                    type: https://help.vitay.io/developers/errors#reference_already_answered
+                    title: Conflict
+                    status: 409
+                    code: reference_already_answered
+                    detail: This reference already completed or declined its form
+                      and can no longer be changed.
+                    request_id: 9d4e5f6a-7b8c-4d9e-9f0a-1b2c3d4e5f01
+        '422':
+          description: |-
+            A field is not valid; nothing was changed
+
+            - `validation_failed`: Fix these fields and retry: email.
+          x-problem-codes:
+          - validation_failed
+          headers:
+            Request-Id:
+              "$ref": "#/components/headers/RequestId"
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimitLimit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimitRemaining"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimitReset"
+          content:
+            application/problem+json:
+              schema:
+                "$ref": "#/components/schemas/Problem"
+              examples:
+                validation_failed:
+                  summary: validation_failed
+                  value:
+                    type: https://help.vitay.io/developers/errors#validation_failed
+                    title: Unprocessable Content
+                    status: 422
+                    code: validation_failed
+                    detail: 'Fix these fields and retry: email.'
+                    request_id: 9d4e5f6a-7b8c-4d9e-9f0a-1b2c3d4e5f01
+                    errors:
+                    - field: email
+                      code: invalid
+                      message: email is not a valid email address
+        '429':
+          "$ref": "#/components/responses/RateLimited"
+        '500':
+          "$ref": "#/components/responses/InternalError"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/ReferenceUpdateInput"
+            examples:
+              email:
+                summary: Correct the email
+                value:
+                  email: dorothy.vaughan@example.com
+        required: true
+    delete:
+      summary: Remove a reference
+      tags:
+      - References
+      operationId: deleteReference
+      security:
+      - bearerAuth:
+        - references:write
+      - apiKeyHeader:
+        - references:write
+      description: |
+        Removes the reference from the candidate, with its answers if it gave any: it no longer counts toward the check
+        or the report, and gets no more reminders. Requires the `references:write` scope.
+      responses:
+        '200':
+          description: The reference was removed
+          content:
+            application/json:
+              examples:
+                deleted:
+                  value:
+                    object: reference
+                    id: 7b2c3d4e-5f6a-4b7c-9d8e-9f0a1b2c3d02
+                    deleted: true
+              schema:
+                "$ref": "#/components/schemas/DeletedReference"
+          headers:
+            Request-Id:
+              "$ref": "#/components/headers/RequestId"
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimitLimit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimitRemaining"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimitReset"
+        '401':
+          "$ref": "#/components/responses/Unauthorized"
+        '403':
+          "$ref": "#/components/responses/Forbidden"
+        '404':
+          description: |-
+            No such reference in this account
+
+            - `not_found`: No reference with that id in this account.
+          x-problem-codes:
+          - not_found
+          headers:
+            Request-Id:
+              "$ref": "#/components/headers/RequestId"
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimitLimit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimitRemaining"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimitReset"
+          content:
+            application/problem+json:
+              schema:
+                "$ref": "#/components/schemas/Problem"
+              examples:
+                not_found:
+                  summary: not_found
+                  value:
+                    type: https://help.vitay.io/developers/errors#not_found
+                    title: Not Found
+                    status: 404
+                    code: not_found
+                    detail: No reference with that id in this account.
+                    request_id: 9d4e5f6a-7b8c-4d9e-9f0a-1b2c3d4e5f01
+        '429':
+          "$ref": "#/components/responses/RateLimited"
+        '500':
+          "$ref": "#/components/responses/InternalError"
+  "/v1/references/{id}/remind":
+    parameters:
+    - name: id
+      in: path
+      schema:
+        type: string
+        format: uuid
+      description: Vitay's id for the reference.
+      required: true
+    post:
+      summary: Remind a reference
+      tags:
+      - References
+      operationId: remindReference
+      security:
+      - bearerAuth:
+        - references:write
+      - apiKeyHeader:
+        - references:write
+      parameters:
+      - "$ref": "#/components/parameters/IdempotencyKey"
+      description: |
+        Sends the reference a reminder to fill the form now, by email (and by text where the account sends texts). Only
+        a `contacted` reference can be reminded, at most 10 times and
+        12 hours apart; Vitay also sends reminders on its own schedule. A refusal says
+        why, and `reminder_too_soon` says when to retry. Requires the `references:write` scope.
+      responses:
+        '202':
+          description: The reminder is queued
+          content:
+            application/json:
+              examples:
+                reminded:
+                  value:
+                    object: reference
+                    id: 7b2c3d4e-5f6a-4b7c-9d8e-9f0a1b2c3d02
+                    reference_check_id: 5f0a1b2c-3d4e-4f5a-9b6c-7d8e9f0a1b01
+                    candidate_id: 4e9f0a1b-2c3d-4e4f-8a5b-6c7d8e9f0a01
+                    status: contacted
+                    relationship:
+                      value: C
+                      label: Colleague
+                      category: professional
+                    first_name: Dorothy
+                    last_name: Vaughan
+                    email: dorothy@example.com
+                    phone:
+                    company: Langley Research
+                    job_title: Programmer
+                    candidate_job_title: Software engineer
+                    start_date: '2020-03-02'
+                    end_date:
+                    language: en
+                    scores:
+                      overall:
+                      behavioural:
+                      technical:
+                      functional:
+                    answers: []
+                    declined_reason:
+                    declined_at:
+                    created_at: '2026-12-02T09:41:27Z'
+                    updated_at: '2026-12-02T09:41:27Z'
+                    completed_at:
+              schema:
+                "$ref": "#/components/schemas/Reference"
+          headers:
+            Request-Id:
+              "$ref": "#/components/headers/RequestId"
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimitLimit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimitRemaining"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimitReset"
+            Idempotent-Replayed:
+              "$ref": "#/components/headers/IdempotentReplayed"
+        '400':
+          description: |-
+            The Idempotency-Key header is not valid
+
+            - `invalid_idempotency_key`: The Idempotency-Key header must be at most 255 characters. A UUID works well.
+          x-problem-codes:
+          - invalid_idempotency_key
+          headers:
+            Request-Id:
+              "$ref": "#/components/headers/RequestId"
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimitLimit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimitRemaining"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimitReset"
+            Idempotent-Replayed:
+              "$ref": "#/components/headers/IdempotentReplayed"
+          content:
+            application/problem+json:
+              schema:
+                "$ref": "#/components/schemas/Problem"
+              examples:
+                invalid_idempotency_key:
+                  summary: invalid_idempotency_key
+                  value:
+                    type: https://help.vitay.io/developers/errors#invalid_idempotency_key
+                    title: Bad Request
+                    status: 400
+                    code: invalid_idempotency_key
+                    detail: The Idempotency-Key header must be at most 255 characters.
+                      A UUID works well.
+                    request_id: 9d4e5f6a-7b8c-4d9e-9f0a-1b2c3d4e5f01
+        '401':
+          "$ref": "#/components/responses/Unauthorized"
+        '403':
+          "$ref": "#/components/responses/Forbidden"
+        '404':
+          description: |-
+            No such reference in this account
+
+            - `not_found`: No reference with that id in this account.
+          x-problem-codes:
+          - not_found
+          headers:
+            Request-Id:
+              "$ref": "#/components/headers/RequestId"
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimitLimit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimitRemaining"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimitReset"
+            Idempotent-Replayed:
+              "$ref": "#/components/headers/IdempotentReplayed"
+          content:
+            application/problem+json:
+              schema:
+                "$ref": "#/components/schemas/Problem"
+              examples:
+                not_found:
+                  summary: not_found
+                  value:
+                    type: https://help.vitay.io/developers/errors#not_found
+                    title: Not Found
+                    status: 404
+                    code: not_found
+                    detail: No reference with that id in this account.
+                    request_id: 9d4e5f6a-7b8c-4d9e-9f0a-1b2c3d4e5f01
+        '409':
+          description: |-
+            The reference cannot be reminded now
+
+            - `reference_already_answered`: This reference already completed or declined its form and can no longer be reminded.
+            - `reference_pending_review`: This reference is held for review in Vitay and was not contacted yet. Approve it there first.
+            - `reminders_disabled`: Reminders are turned off for this reference or its candidate in Vitay.
+            - `reminder_limit_reached`: This reference already had 10 reminders, the most it can have.
+            - `reminder_too_soon`: A reminder went out less than 12 hours ago. Retry after 2026-12-04T16:20:05Z.
+            - `reference_email_bounced`: The last email to this reference bounced. Change the reference's email with PATCH /v1/references/{id} and retry.
+            - `reference_unreachable`: Reminders to this reference have nowhere to go: it has no email, and this account sends no reminders by text. Add an email, then retry.
+            - `idempotency_key_reused`: This Idempotency-Key was already used for a different request in the last 24 hours. Send a new key for a new request.
+            - `idempotency_request_in_progress`: A request with this Idempotency-Key is still being processed. Retry in a moment to get its result.
+          x-problem-codes:
+          - reference_already_answered
+          - reference_pending_review
+          - reminders_disabled
+          - reminder_limit_reached
+          - reminder_too_soon
+          - reference_email_bounced
+          - reference_unreachable
+          - idempotency_key_reused
+          - idempotency_request_in_progress
+          headers:
+            Retry-After:
+              description: Seconds to wait before retrying. Sent with `reminder_too_soon`
+                and `idempotency_request_in_progress`.
+              schema:
+                type: integer
+              required: false
+            Request-Id:
+              "$ref": "#/components/headers/RequestId"
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimitLimit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimitRemaining"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimitReset"
+            Idempotent-Replayed:
+              "$ref": "#/components/headers/IdempotentReplayed"
+          content:
+            application/problem+json:
+              schema:
+                "$ref": "#/components/schemas/Problem"
+              examples:
+                reference_already_answered:
+                  summary: reference_already_answered
+                  value:
+                    type: https://help.vitay.io/developers/errors#reference_already_answered
+                    title: Conflict
+                    status: 409
+                    code: reference_already_answered
+                    detail: This reference already completed or declined its form
+                      and can no longer be reminded.
+                    request_id: 9d4e5f6a-7b8c-4d9e-9f0a-1b2c3d4e5f01
+                reference_pending_review:
+                  summary: reference_pending_review
+                  value:
+                    type: https://help.vitay.io/developers/errors#reference_pending_review
+                    title: Conflict
+                    status: 409
+                    code: reference_pending_review
+                    detail: This reference is held for review in Vitay and was not
+                      contacted yet. Approve it there first.
+                    request_id: 9d4e5f6a-7b8c-4d9e-9f0a-1b2c3d4e5f01
+                reminders_disabled:
+                  summary: reminders_disabled
+                  value:
+                    type: https://help.vitay.io/developers/errors#reminders_disabled
+                    title: Conflict
+                    status: 409
+                    code: reminders_disabled
+                    detail: Reminders are turned off for this reference or its candidate
+                      in Vitay.
+                    request_id: 9d4e5f6a-7b8c-4d9e-9f0a-1b2c3d4e5f01
+                reminder_limit_reached:
+                  summary: reminder_limit_reached
+                  value:
+                    type: https://help.vitay.io/developers/errors#reminder_limit_reached
+                    title: Conflict
+                    status: 409
+                    code: reminder_limit_reached
+                    detail: This reference already had 10 reminders, the most it can
+                      have.
+                    request_id: 9d4e5f6a-7b8c-4d9e-9f0a-1b2c3d4e5f01
+                reminder_too_soon:
+                  summary: reminder_too_soon
+                  value:
+                    type: https://help.vitay.io/developers/errors#reminder_too_soon
+                    title: Conflict
+                    status: 409
+                    code: reminder_too_soon
+                    detail: A reminder went out less than 12 hours ago. Retry after
+                      2026-12-04T16:20:05Z.
+                    request_id: 9d4e5f6a-7b8c-4d9e-9f0a-1b2c3d4e5f01
+                    retry_after: '2026-12-04T16:20:05Z'
+                reference_email_bounced:
+                  summary: reference_email_bounced
+                  value:
+                    type: https://help.vitay.io/developers/errors#reference_email_bounced
+                    title: Conflict
+                    status: 409
+                    code: reference_email_bounced
+                    detail: The last email to this reference bounced. Change the reference's
+                      email with PATCH /v1/references/{id} and retry.
+                    request_id: 9d4e5f6a-7b8c-4d9e-9f0a-1b2c3d4e5f01
+                reference_unreachable:
+                  summary: reference_unreachable
+                  value:
+                    type: https://help.vitay.io/developers/errors#reference_unreachable
+                    title: Conflict
+                    status: 409
+                    code: reference_unreachable
+                    detail: 'Reminders to this reference have nowhere to go: it has
+                      no email, and this account sends no reminders by text. Add an
+                      email, then retry.'
+                    request_id: 9d4e5f6a-7b8c-4d9e-9f0a-1b2c3d4e5f01
+                idempotency_key_reused:
+                  summary: idempotency_key_reused
+                  value:
+                    type: https://help.vitay.io/developers/errors#idempotency_key_reused
+                    title: Conflict
+                    status: 409
+                    code: idempotency_key_reused
+                    detail: This Idempotency-Key was already used for a different
+                      request in the last 24 hours. Send a new key for a new request.
+                    request_id: 9d4e5f6a-7b8c-4d9e-9f0a-1b2c3d4e5f01
+                idempotency_request_in_progress:
+                  summary: idempotency_request_in_progress
+                  value:
+                    type: https://help.vitay.io/developers/errors#idempotency_request_in_progress
+                    title: Conflict
+                    status: 409
+                    code: idempotency_request_in_progress
+                    detail: A request with this Idempotency-Key is still being processed.
+                      Retry in a moment to get its result.
+                    request_id: 9d4e5f6a-7b8c-4d9e-9f0a-1b2c3d4e5f01
+        '429':
+          "$ref": "#/components/responses/RateLimited"
+        '500':
+          "$ref": "#/components/responses/InternalError"
   "/v1/sandbox/reference_checks/{id}/simulate":
     parameters:
     - name: id
@@ -3486,6 +4660,7 @@ components:
             - reference_checks:read
             - reference_checks:write
             - references:read
+            - references:write
             - reports:read
             - question_sets:read
             - recruiters:read
@@ -4401,8 +5576,7 @@ components:
           description: The comment written with the answer.
     ReferenceList:
       type: object
-      description: 'A reference check''s references, oldest first. Never paged: `has_more`
-        is always false.'
+      description: 'References, oldest first. Never paged: `has_more` is always false.'
       required:
       - object
       - data
@@ -4427,6 +5601,164 @@ components:
           - string
           - 'null'
           description: Pass as `cursor` to get the next page. Null on the last page.
+    ReferenceInput:
+      type: object
+      description: The reference to add. Send an `email`, a `phone` or both.
+      required:
+      - first_name
+      - last_name
+      properties:
+        first_name:
+          type: string
+          maxLength: 63
+        last_name:
+          type: string
+          maxLength: 63
+        email:
+          type:
+          - string
+          - 'null'
+          description: Send an email, a phone or both.
+          format: email
+        phone:
+          type:
+          - string
+          - 'null'
+          description: E.164, for example `+14155550123`.
+        relationship:
+          type:
+          - string
+          - 'null'
+          description: 'How the reference knows the candidate: the `value` of one
+            of the account''s relationships. An unknown one is refused with the list
+            of the account''s values.'
+        company:
+          type:
+          - string
+          - 'null'
+          description: Where the reference worked with the candidate.
+          maxLength: 255
+        job_title:
+          type:
+          - string
+          - 'null'
+          description: The reference's job title there.
+          maxLength: 63
+        candidate_job_title:
+          type:
+          - string
+          - 'null'
+          description: The candidate's job title there.
+          maxLength: 255
+        start_date:
+          type:
+          - string
+          - 'null'
+          description: When they started working together.
+          format: date
+        end_date:
+          type:
+          - string
+          - 'null'
+          description: When they stopped working together. Not before `start_date`.
+          format: date
+        question_set_id:
+          type: string
+          description: 'What the reference is asked: an active reference question
+            set of the account (`GET /v1/question_sets`). Default: the relationship''s
+            own set if it has one, then the set of the candidate''s reference check,
+            then the account''s default.'
+          format: uuid
+        language:
+          type: string
+          description: 'The language the reference is written to in. The account needs
+            a reference template in it. Default: the reference check''s, then the
+            account''s.'
+        recruiter_email:
+          type: string
+          description: 'The active user of the account the request comes from. Default:
+            the user the key acts as.'
+          format: email
+    ReferenceUpdateInput:
+      type: object
+      description: The fields to change. A field left out stays as it is; null clears
+        it.
+      required: []
+      properties:
+        first_name:
+          type: string
+          maxLength: 63
+        last_name:
+          type: string
+          maxLength: 63
+        email:
+          type:
+          - string
+          - 'null'
+          description: Send an email, a phone or both.
+          format: email
+        phone:
+          type:
+          - string
+          - 'null'
+          description: E.164, for example `+14155550123`.
+        relationship:
+          type:
+          - string
+          - 'null'
+          description: 'How the reference knows the candidate: the `value` of one
+            of the account''s relationships. An unknown one is refused with the list
+            of the account''s values.'
+        company:
+          type:
+          - string
+          - 'null'
+          description: Where the reference worked with the candidate.
+          maxLength: 255
+        job_title:
+          type:
+          - string
+          - 'null'
+          description: The reference's job title there.
+          maxLength: 63
+        candidate_job_title:
+          type:
+          - string
+          - 'null'
+          description: The candidate's job title there.
+          maxLength: 255
+        start_date:
+          type:
+          - string
+          - 'null'
+          description: When they started working together.
+          format: date
+        end_date:
+          type:
+          - string
+          - 'null'
+          description: When they stopped working together. Not before `start_date`.
+          format: date
+    DeletedReference:
+      type: object
+      description: The reference that was removed.
+      required:
+      - object
+      - id
+      - deleted
+      properties:
+        object:
+          type: string
+          enum:
+          - reference
+          description: Always `reference`.
+        id:
+          type: string
+          format: uuid
+        deleted:
+          type: boolean
+          enum:
+          - true
     Report:
       type: object
       description: What Vitay's PDF report shows, as data.
@@ -4588,6 +5920,129 @@ components:
           - string
           - 'null'
           description: Pass as `cursor` to get the next page. Null on the last page.
+    QuestionSetDetail:
+      type: object
+      description: A question set with its questions.
+      required:
+      - object
+      - id
+      - title
+      - default
+      - languages
+      - created_at
+      - updated_at
+      - questions
+      properties:
+        object:
+          type: string
+          enum:
+          - question_set
+          description: Always `question_set`.
+        id:
+          type: string
+          description: Pass it as `question_set_id` to `POST /v1/reference_checks`.
+          format: uuid
+        title:
+          type:
+          - string
+          - 'null'
+        default:
+          type: boolean
+          description: The set a reference check gets when it names none.
+        languages:
+          type: array
+          description: 'The languages it has questions in: a check in another language
+            can''t use it.'
+          items:
+            type: string
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+        questions:
+          type: array
+          description: 'In the form''s order, language by language: a set holds its
+            questions once per language.'
+          items:
+            "$ref": "#/components/schemas/Question"
+    Question:
+      type: object
+      description: One question of a question set.
+      required:
+      - id
+      - question
+      - group
+      - category
+      - type
+      - language
+      - options
+      - columns
+      properties:
+        id:
+          type: string
+          description: The `question_id` of its answers.
+          format: uuid
+        question:
+          type: string
+          description: The question, as plain text.
+        group:
+          type:
+          - string
+          - 'null'
+          description: The group of questions it is asked in.
+        category:
+          type:
+          - string
+          - 'null'
+          description: The score it counts toward.
+          enum:
+          - technical
+          - behavioural
+          - functional
+          -
+        type:
+          type:
+          - string
+          - 'null'
+          description: How the question is answered. `value` follows it.
+          enum:
+          - text
+          - options
+          - radio
+          - rating
+          - slider
+          - checkbox
+          - ranking
+          - matrix
+          - date
+          - date_range
+          -
+        language:
+          type: string
+        options:
+          type: array
+          description: What can be picked or ranked, and the rows of a `matrix`. Empty
+            for the other types.
+          items:
+            type: string
+        columns:
+          type: array
+          description: The columns of a `matrix`, with the rating each is worth. Empty
+            for the other types.
+          items:
+            type: object
+            required:
+            - label
+            - rating
+            properties:
+              label:
+                type: string
+              rating:
+                type:
+                - integer
+                - 'null'
     Recruiter:
       type: object
       description: A user of the account.

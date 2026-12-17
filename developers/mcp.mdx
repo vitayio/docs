@@ -91,7 +91,8 @@ The tool only sees what its key allows. A **Read only** key doesn't list the too
 | Tool | What it does | Scope |
 |---|---|---|
 | `get_account` | Shows the account, region and scopes of the key | Any |
-| `find_candidates` | Finds candidates | `candidates:read` |
+| `find_candidates` | Lists candidates, or finds one by email | `candidates:read` |
+| `get_candidate_by_external_id` | Finds a candidate by your own id for them | `candidates:read` |
 | `list_reference_checks` | Lists checks | `reference_checks:read` |
 | `get_reference_check` | Shows one check and its progress | `reference_checks:read` |
 | `get_report` | Reads the scores and answers | `reports:read` |
@@ -139,4 +140,4 @@ The **Copy MCP server URL** and **Connect to Cursor** options in the menu next t
   <Card title="Quickstart" icon="bolt" href="/developers/quickstart" />
 </CardGroup>
 
-{/* source: VIT-1503 (MCP server, written ahead of the code: re-check tool names, scopes and addresses against it). Claude connector request headers: claude.com/docs/connectors */}
+{/* source: api app/services/public_api/mcp/catalog.rb; api app/controllers/api/platform/mcp_controller.rb. Claude connector request headers: claude.com/docs/connectors */}

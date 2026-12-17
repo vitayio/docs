@@ -116,15 +116,31 @@ Reminders, `candidate_submits` and `candidate_unresponsive` only work while the 
 
 ### reminders_disabled
 
-Reminders are turned off for this candidate in Vitay. A recruiter can turn them back on in the candidate's **Reminders** tab.
+Reminders are turned off for this candidate, or for the reference you are reminding, in Vitay. A recruiter can turn them back on in the candidate's **Reminders** tab.
 
 ### reminder_limit_reached
 
-The check already had 10 reminders, the most it can have. Contact the candidate another way, or cancel the check and start a new one.
+The candidate or reference already had 10 reminders, the most they can have. Contact them another way. For a candidate, you can also cancel the check and start a new one.
 
 ### reminder_too_soon
 
 A reminder went out less than 12 hours ago. `retry_after` is the time the next one can go, and the `Retry-After` header is the same in seconds. Send a new `Idempotency-Key` then.
+
+### reference_already_answered
+
+The reference completed or declined its form, so it can't be changed or reminded. You can still remove it with `DELETE /v1/references/{id}`. If you are simulating, leave `reference_id` out to use the next reference waiting.
+
+### reference_pending_review
+
+The account reviews references before Vitay contacts them, and nobody has approved this one yet. A recruiter approves it in Vitay.
+
+### reference_email_bounced
+
+The last email to the reference bounced. Correct the email with `PATCH /v1/references/{id}`, then send the reminder again.
+
+### reference_unreachable
+
+The reference has no email, and the account sends no reminders by text. Add an email with `PATCH /v1/references/{id}`.
 
 ### candidate_email_bounced
 
@@ -157,10 +173,6 @@ Sandbox only. `candidate_unresponsive` needs a check with automatic reminders, a
 ### reference_check_cancelled
 
 Sandbox only. The check is cancelled, so its references can't answer. Start a new check.
-
-### reference_already_answered
-
-Sandbox only. The reference in `reference_id` already completed or declined. Leave `reference_id` out to use the next one waiting.
 
 ### no_open_reference
 
