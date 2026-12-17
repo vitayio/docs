@@ -164,9 +164,9 @@ A root recruiter can add the same summary to PDF reports: **Settings** → **Doc
     reused and consider contacting the candidate about their references.
   </Accordion>
   <Accordion title="Can I list every candidate with an IP conflict?">
-    Not from the candidate list. On the **References** page in the left
-    sidebar, the **Types** filter has a **Duplicated IP** option that lists
-    references flagged for sharing an IP address with their candidate.
+    No. The lists don't have a filter for it. To hear about each conflict as it
+    happens, tick yourself on the **IP address conflict detected** row of
+    **Settings → Notifications**.
   </Accordion>
   <Accordion title="A reference edited a field that isn't in the list">
     Only the fields listed above are tracked. Answers to the questions are
@@ -185,4 +185,4 @@ A root recruiter can add the same summary to PDF reports: **Settings** → **Doc
   <Card title="Share reports" icon="share-nodes" href="/candidates-reference-requests/share-reports" />
 </CardGroup>
 
-{/* source: app projects/references protected/candidates/show/alerts/candidates.show.alerts.component.html, protected/candidates/show/references (hasSameIPAddress column), shared/components/sidebar/reference/question-set/alerts/sidebar.reference.question-set.alerts.component.html, protected/leads/list (Types: Duplicated IP), i18n CANDIDATE.IP_ADDRESS.* CANDIDATE.SELF_REFERENCE.* REFERENCE.IP_ADDRESS.* REFERENCE.EDITS.*; projects/configuration protected/settings/notifications/settings.notifications.component.html, protected/settings/documents/settings.documents.component.{ts,html} (is_ip_conflict_banner_enabled), i18n TEAM_NOTIFICATIONS.ROWS.{IP_CONFLICT,SELF_REFERENCE_ATTEMPT}, SETTINGS.DOCUMENTS.is_ip_conflict_banner_enabled, SETTINGS.DOCUMENTS.is_show_reference_edits_on_report; api app/services/ip_conflict_service.rb, app/services/self_reference_check.rb, app/services/candidate_self_reference_attempts/record.rb, app/models/reference.rb CANDIDATE_EDITABLE_FIELDS, app/views/api/v3/documents/en/default/{references,candidates}.erb */}
+{/* source: app projects/references protected/candidates/show/alerts/candidates.show.alerts.component.html, protected/candidates/show/references (hasSameIPAddress column), shared/components/sidebar/reference/question-set/alerts/sidebar.reference.question-set.alerts.component.html, i18n CANDIDATE.IP_ADDRESS.* CANDIDATE.SELF_REFERENCE.* REFERENCE.IP_ADDRESS.* REFERENCE.EDITS.*; projects/configuration protected/settings/notifications/settings.notifications.component.html, protected/settings/documents/settings.documents.component.{ts,html} (is_ip_conflict_banner_enabled), i18n TEAM_NOTIFICATIONS.ROWS.{IP_CONFLICT,SELF_REFERENCE_ATTEMPT}, SETTINGS.DOCUMENTS.is_ip_conflict_banner_enabled, SETTINGS.DOCUMENTS.is_show_reference_edits_on_report; api app/services/ip_conflict_service.rb, app/services/self_reference_check.rb, app/services/candidate_self_reference_attempts/record.rb, app/models/reference.rb CANDIDATE_EDITABLE_FIELDS, app/views/api/v3/documents/en/default/{references,candidates}.erb */}

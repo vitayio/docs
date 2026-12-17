@@ -56,7 +56,7 @@ Recruiters and admins sign in at their region's Vitay address:
 |---|---|
 | Password strength | At least 8 characters, with an uppercase letter, a lowercase letter, a number and a special character. |
 | Password history | A new password can't match your current one or your previous five. |
-| Lockout | 10 failed sign-in attempts in a row lock the account. Wrong MFA codes count too. |
+| Lockout | 10 failed sign-in attempts lock the account for 30 minutes. Wrong MFA codes count too. The count starts over after a successful sign-in, or 30 minutes after the last failure. |
 | Reset emails | Two per email address in any three-hour window. Each link expires after 1 hour. |
 | Burst limits | Many sign-in or reset attempts in a short time, from one network or for one address, are paused for a few minutes. |
 | Session length | Up to 24 hours. Your firm can also sign people out after inactivity with the **IDLE** setting (15 minutes when turned on). |
@@ -81,16 +81,23 @@ SSO"*. See [Single sign-on (SAML)](/security-it/sso-saml).
 <AccordionGroup>
   <Accordion title="I can't remember my password">
     Use **Forgot password** on the login page. If the email doesn't arrive within a few minutes,
-    check your spam folder.
+    check your spam folder and the address you typed. The page shows the same confirmation whether or
+    not the address has an account.
   </Accordion>
   <Accordion title="Why was my account locked?">
-    Either there were 10 failed sign-in attempts in a row (wrong passwords and wrong MFA codes both
-    count), or your firm has turned on **Lock inactive users**, which locks users other than root
-    recruiters who haven't signed in for a month.
+    Either there were 10 failed sign-in attempts (wrong passwords and wrong MFA codes both count),
+    or your firm has turned on **Lock inactive users**, which locks users other than root recruiters
+    who haven't signed in for a month.
 
-    To unlock it, complete a password reset with **Forgot password**. A root recruiter can also
-    unlock you from the Users page (see [Manage users](/account-configuration/manage-users)), or
-    you can contact [hello@vitay.io](mailto:hello@vitay.io).
+    After failed attempts, the account unlocks by itself after 30 minutes, and Vitay emails you about
+    it. A lock for inactivity stays until someone removes it. To get in sooner in either case, complete
+    a password reset with **Forgot password**, or ask a root recruiter to unlock you from the Users
+    page (see [Manage users](/account-configuration/manage-users)).
+  </Accordion>
+  <Accordion title="I got a 'Your account is temporarily locked' email but didn't try to sign in">
+    Someone else tried to sign in with your email address. If the email mentions failed sign-in
+    attempts, your password wasn't guessed. If it mentions failed verification-code attempts, they
+    had your password, so reset it now with **Forgot password**.
   </Accordion>
   <Accordion title="I've lost access to my MFA device">
     Contact [hello@vitay.io](mailto:hello@vitay.io) so support can reset MFA on your account. Root
@@ -114,8 +121,10 @@ SSO"*. See [Single sign-on (SAML)](/security-it/sso-saml).
     account isn't locked.
   </Accordion>
   <Accordion title="I was signed out and can't sign back in">
-    Your account has probably been deactivated. You may see *"This account is currently
-    inactive"*. Ask a root recruiter at your firm to reactivate you (see
+    Your account may have been deactivated. Vitay then refuses your password with *"The email doesn't
+    exist or the password is invalid"*, the same message as for a wrong password, and **Forgot
+    password** doesn't send an email. With SSO you see *"This account is currently inactive"*. Ask a
+    root recruiter at your firm to reactivate you (see
     [Manage users](/account-configuration/manage-users)).
   </Accordion>
 </AccordionGroup>

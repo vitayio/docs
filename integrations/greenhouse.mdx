@@ -35,7 +35,7 @@ Vitay uses Greenhouse's Harvest v3 API, which authenticates with an OAuth Client
     ![The Greenhouse connect dialog with the Client ID, Client secret and User ID fields](/images/screens/greenhouse-connect-modal.png)
   </Step>
   <Step title="Copy the webhook URL">
-    Click the **Greenhouse** card again. The dialog now shows a **Webhook URL**. Copy it.
+    Click the **Greenhouse** card again. The dialog now shows a **Webhook URL**. Copy it. The URL identifies your connection, so keep it private.
 
     ![SCREENSHOT(greenhouse-webhook-url): The connected Greenhouse dialog showing the Webhook URL and the Delete Integration button](/images/placeholder.png)
   </Step>
@@ -52,7 +52,7 @@ Vitay uses Greenhouse's Harvest v3 API, which authenticates with an OAuth Client
 
 <Steps>
   <Step title="Fill in the Vitay fields in Greenhouse">
-    On the candidate's record, set **Vitay Sync** to *Yes*, pick a question set in **Vitay Question Set**, and optionally pick the recruiter in **Vitay Recruiter Email**.
+    On the candidate's record, set **Vitay Sync** to *Yes*, pick a question set in **Vitay Question Set**, and pick the recruiter in **Vitay Recruiter Email**. If you leave the recruiter empty, the candidate goes to your firm's default root recruiter.
   </Step>
   <Step title="Save the candidate">
     Greenhouse notifies Vitay. The candidate is imported and the reference request goes out within moments.
@@ -81,7 +81,10 @@ A root recruiter clicks the **Greenhouse** card and chooses **Delete Integration
     The dropdown options are created when you connect. To pick up question sets or users added since, disconnect and connect Greenhouse again.
   </Accordion>
   <Accordion title="The candidate was assigned to the wrong recruiter">
-    Vitay assigns the candidate to the user picked in **Vitay Recruiter Email**. If it's empty, the candidate goes to the root recruiter who copied the webhook URL.
+    Vitay assigns the candidate to the user picked in **Vitay Recruiter Email**, as long as that user is active in your account. If the field is empty, the candidate goes to your firm's default root recruiter. With a web hook added before December 2026, they go to the person who copied its URL instead, until that person is deactivated.
+  </Accordion>
+  <Accordion title="Greenhouse reports a 401 or 'Unknown Greenhouse webhook URL'">
+    The URL in Greenhouse doesn't match an active connection. Click the **Greenhouse** card in Vitay, copy the **Webhook URL** again, and replace the one in Greenhouse. If the dialog asks for a credential instead, Greenhouse isn't connected.
   </Accordion>
   <Accordion title="Progress notes stopped appearing in Greenhouse">
     Your connection most likely still uses a retired Greenhouse API key. Connect again with a **Harvest v3 (OAuth)** credential as described in [Connect Greenhouse](#connect-greenhouse). Candidates keep importing in the meantime.

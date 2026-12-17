@@ -59,10 +59,16 @@ Accounts start with a limit of one active integration. Once you reach it, the pa
 
 ## For developers
 
-To build your own connection, Vitay can post reference events to a URL you control.
+To connect a system that isn't listed, use the Vitay API to start reference checks and read their results. Vitay can also post reference events to a URL you control.
 
 <CardGroup cols={2}>
-  <Card title="Webhooks" icon="code" href="/integrations/webhooks">
+  <Card title="Vitay API" icon="code" href="/developers/overview">
+    Send candidates, start reference checks and read results from your own system.
+  </Card>
+  <Card title="Connect an AI tool" icon="robot" href="/developers/mcp">
+    Let Claude or Cursor start checks and read results with an API key.
+  </Card>
+  <Card title="Webhooks" icon="bell" href="/integrations/webhooks">
     Get a POST to your endpoint when references are added, completed, or declined.
   </Card>
 </CardGroup>

@@ -6,7 +6,8 @@ edits. Mintlify ignores this file (it is not published).
 ## Audience split (most important rule)
 
 Every article is written for **one** audience. Never mix them, and never
-cross-link between them in "Related articles".
+cross-link between them in "Related articles" (the one exception is under
+Developers).
 
 - **Recruiters / admins** — logged-in Vitay users. They can navigate the app,
   so articles can reference screens, buttons, and settings.
@@ -16,6 +17,15 @@ cross-link between them in "Related articles".
   recruiter.
 - **Reference providers** — external people asked to *give* a reference. They
   have **no Vitay login** and see only the email and the reference form.
+- **Developers** — people (and AI agents) connecting software to Vitay with an
+  API key. They know HTTP and JSON but not Vitay's vocabulary, and may never
+  open the app.
+
+Developer pages live in `developers/`, on the **Developers** tab. Admins create
+the keys and set up webhooks in Configuration, so recruiter articles about
+integrations, roles and webhooks may link to developer pages, and developer
+pages may link to those articles. Candidate and reference-provider articles
+never link to either.
 
 Candidates and reference providers share the `reference-providers/` section
 (folder name kept for URL stability). Their articles describe only what they can
@@ -59,6 +69,43 @@ Short intro: what this does and who it's for (1–2 sentences).
 
 Section order is always: intro → `<Note>` prerequisites → `<Steps>` →
 Troubleshooting (optional) → Related articles.
+
+### Developer reference pages
+
+A reference page is looked up, not read from top to bottom, so it has no
+`<Steps>`:
+
+```mdx
+---
+title: "Retries, lists and limits"
+description: "One sentence naming what can be looked up here."
+---
+
+One or two sentences: what this covers, and the rule most readers need.
+
+## One heading per thing to look up
+
+A sentence, then a table or a code sample.
+
+## Related articles
+
+{/* source: api openapi/v1.yaml; api app/controllers/... */}
+```
+
+- **Check every request, response, status and limit** against
+  `openapi/v1.yaml` or the code before you write it down. Never write one from
+  memory.
+- **Code samples** can be pasted and run: `curl` first, the key in
+  `$VITAY_API_KEY`, a sandbox key, `example.com` addresses and fictional
+  names. Never put a real key, or a string shaped like a whole one, on a page.
+- **Error codes:** `developers/errors.mdx` has one `### <code>` heading per
+  error code, spelled exactly as the API returns it. Every API error links to
+  that heading, so never rename one. Check with
+  `node scripts/check-error-anchors.mjs <path to api.vitay.io>`.
+- **API reference pages** are generated from `openapi/v1.yaml`, a copy of the
+  same file in `api.vitay.io`. Never edit the copy. When a release changes the
+  API, copy the file again and run the error check. Wrong wording in the
+  reference is fixed in `api.vitay.io`.
 
 ## Conventions
 
@@ -119,10 +166,12 @@ for headings.
 ## Adding an article
 
 1. Create the `.mdx` file under the right group folder.
-2. Add its slug to the matching group in `docs.json` → `navigation.pages`.
+2. Add its slug to the matching group in `docs.json` → `navigation.tabs`, under
+   the **Help center** or **Developers** tab.
 3. Follow the template and the audience rule above.
 4. If it replaces an old help.vitay.io article, add a row to the redirect map
    (`REDIRECTS.md`).
+5. Run `npx mint@latest validate` and `npx mint@latest broken-links`.
 
 ## Changelog
 

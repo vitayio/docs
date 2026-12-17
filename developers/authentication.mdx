@@ -1,0 +1,105 @@
+---
+title: "Authentication, keys and regions"
+description: "How to create a Vitay API key, choose its access and environment, find the base URL for your region, and keep the key safe."
+---
+
+Every request carries an account API key. A key belongs to one account, works in one region, and acts as one recruiter.
+
+<Note>
+  Creating keys needs the API turned on for your account and a role with the **Manage integrations** permission.
+</Note>
+
+## Create a key
+
+<Steps>
+  <Step title="Open the API keys card">
+    In the **Configuration** area, open **Settings**, then the **Developers** tab, and click **Create key** on the **API keys** card.
+  </Step>
+  <Step title="Choose what the key may do">
+    Pick **Full integration** or **Read only** under **Access**, and **Live** or **Sandbox** under **Environment**.
+  </Step>
+  <Step title="Choose who it acts as">
+    Candidates and checks created with the key are added by the user in **Acts as**. Leave it empty for the account's main contact.
+  </Step>
+  <Step title="Limit where it works from (optional)">
+    Enter addresses or CIDR ranges under **Allowed IP addresses (optional)**, separated by commas. Requests from anywhere else are refused.
+  </Step>
+  <Step title="Copy the key">
+    Click **Create key**, then **Copy**. Vitay doesn't keep a readable copy, so the key can't be shown again after **Done**.
+  </Step>
+</Steps>
+
+A key expires one year after it is created, and an account can have 10 active keys. To replace a key, create the new one, switch your integration over, then click **Revoke** on the old one. Revoking works immediately and can't be undone.
+
+## Send the key
+
+```bash
+curl "https://api.vitay.io/v1/me" \
+  -H "Authorization: Bearer $VITAY_API_KEY"
+```
+
+An `X-Api-Key` header works too. If a request has both, `X-Api-Key` is used.
+
+Call the API from your server. Browsers are refused from other origins, and a key in a web page or a mobile app can be read by anyone who has it.
+
+## Regions
+
+An account lives in one region, and its keys name it: `vitay_sk_<live|sandbox>_<us|ca|uk>_…`. A key is unknown in the other regions and gets a `401` there.
+
+| Key contains | Base URL |
+|---|---|
+| `_us_` | `https://api.vitay.io` |
+| `_ca_` | `https://api.vitay.ca` |
+| `_uk_` | `https://api.vitay.co.uk` |
+
+`GET /v1/me` returns the base URL as `api_base_url`.
+
+## Scopes
+
+Each operation in the API reference names the scope it needs. A key without it gets [`missing_scope`](/developers/errors#missing_scope). A write scope includes its read scope.
+
+| Scope | Allows | Full integration | Read only |
+|---|---|---|---|
+| `candidates:read` | Read candidates | Yes | Yes |
+| `candidates:write` | Create and update candidates | Yes | No |
+| `reference_checks:read` | Read reference checks | Yes | Yes |
+| `reference_checks:write` | Start, remind, cancel and simulate | Yes | No |
+| `references:read` | Read references and their answers | Yes | Yes |
+| `reports:read` | Read reports as JSON or PDF | Yes | Yes |
+| `question_sets:read` | List question sets | Yes | Yes |
+| `recruiters:read` | List the account's users | Yes | Yes |
+
+`GET /v1/me` may also list `events:read` and `webhooks:manage`. No endpoint uses them yet.
+
+A key reads results in full. The report privacy settings in Vitay apply to the PDF report, not to JSON, so treat the JSON as confidential.
+
+## Sandbox
+
+The first sandbox key sets up a sandbox account, named after yours with "(Sandbox)" at the end. It starts with a copy of your settings and question sets, and its checks aren't billed.
+
+It only takes contacts that can't belong to anyone:
+
+- Emails at `example.com`, `example.net` or `example.org`, or ending in `.test`, `.example`, `.invalid` or `.localhost`.
+- Phone numbers `+1` (any area code) `555-0100` to `555-0199`, and `+44 7700 900000` to `900999`.
+
+Sandbox checks carry a `candidate_form_url` and sandbox references a `form_url`. Open them to see the forms your candidates and their references will see.
+
+`POST /v1/sandbox/reference_checks/{id}/simulate` fills those forms in for you:
+
+| `action` | What happens | Other fields |
+|---|---|---|
+| `candidate_submits` | The candidate names their references | `references`: how many, 1 to 10 |
+| `reference_completes` | A reference answers every question | `reference_id` |
+| `reference_declines` | A reference declines | `reference_id`, `reason` |
+| `candidate_unresponsive` | The candidate ignores every reminder | None |
+
+The other fields are optional. Without a `reference_id`, the oldest reference still waiting is used.
+
+## Related articles
+
+<CardGroup cols={2}>
+  <Card title="Quickstart" icon="bolt" href="/developers/quickstart" />
+  <Card title="Errors" icon="triangle-exclamation" href="/developers/errors" />
+</CardGroup>
+
+{/* source: api app/models/api_key.rb; api app/policies/api_key_scopes.rb; api app/controllers/concerns/api_key_authentication.rb; api app/controllers/api/v3/api_keys_controller.rb; api config/initializers/cors.rb; api app/services/sandbox/{account,simulator}.rb; api ReservedContacts; app projects/configuration settings/developers API keys card */}

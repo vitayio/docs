@@ -1,0 +1,202 @@
+---
+title: "Quickstart"
+description: "Run a reference check from start to finish on a sandbox key: create a candidate, play the candidate and the references, and read the report."
+---
+
+Run a complete reference check in seven requests. A sandbox key works in a separate sandbox account that only accepts fictional contacts, so nobody receives an email or a text.
+
+<Note>
+  You need a Vitay account with the API turned on, and a role with the **Manage integrations** permission. If you don't see the **API keys** card in step 1, see [Troubleshooting](#troubleshooting).
+</Note>
+
+<Steps>
+  <Step title="Create a sandbox key">
+    In the **Configuration** area, open **Settings**, then the **Developers** tab. On the **API keys** card, click **Create key**. Give it a name, choose **Full integration** under **Access** and **Sandbox** under **Environment**, then click **Create key**.
+
+    Copy the key before you click **Done**. It isn't shown again.
+
+    ![SCREENSHOT(developers-api-keys-card): The API keys card on the Developers tab with the New API key form open](/images/placeholder.png)
+  </Step>
+  <Step title="Set the key and the base URL">
+    Your key names its region: `vitay_sk_sandbox_us_…`, `vitay_sk_sandbox_ca_…` or `vitay_sk_sandbox_uk_…`. Use the matching base URL.
+
+    <CodeGroup>
+    ```bash United States
+    export VITAY_API_KEY="vitay_sk_sandbox_us_..."
+    export VITAY_API="https://api.vitay.io"
+    ```
+
+    ```bash Canada
+    export VITAY_API_KEY="vitay_sk_sandbox_ca_..."
+    export VITAY_API="https://api.vitay.ca"
+    ```
+
+    ```bash United Kingdom
+    export VITAY_API_KEY="vitay_sk_sandbox_uk_..."
+    export VITAY_API="https://api.vitay.co.uk"
+    ```
+    </CodeGroup>
+  </Step>
+  <Step title="Check the key">
+    ```bash
+    curl "$VITAY_API/v1/me" \
+      -H "Authorization: Bearer $VITAY_API_KEY"
+    ```
+
+    The answer names the account, the scopes and the recruiter the key acts as. Check that `environment` is `sandbox` before you go on.
+
+    ```json
+    {
+      "object": "api_key",
+      "name": "Try-out",
+      "masked_key": "vitay_sk_sandbox_us_…p7Lk",
+      "environment": "sandbox",
+      "region": "us",
+      "api_base_url": "https://api.vitay.io",
+      "account": {
+        "id": "0b6f3c1e-5a4d-4c2b-9e8f-1a2b3c4d5e02",
+        "name": "Acme Staffing (Sandbox)",
+        "sandbox": true
+      }
+    }
+    ```
+
+    This is a shortened answer, as are the ones below.
+  </Step>
+  <Step title="Start a reference check">
+    Send the candidate along with the check. `external_id` is your own id for them, and the email must be a reserved one such as `@example.com`.
+
+    ```bash
+    curl -X POST "$VITAY_API/v1/reference_checks" \
+      -H "Authorization: Bearer $VITAY_API_KEY" \
+      -H "Content-Type: application/json" \
+      -H "Idempotency-Key: $(uuidgen)" \
+      -d '{
+        "candidate": {
+          "external_id": "ats-123",
+          "first_name": "Grace",
+          "last_name": "Hopper",
+          "email": "grace@example.com"
+        },
+        "minimum_references": 2
+      }'
+    ```
+
+    ```json
+    {
+      "object": "reference_check",
+      "id": "5f0a1b2c-3d4e-4f5a-9b6c-7d8e9f0a1b01",
+      "candidate_id": "4e9f0a1b-2c3d-4e4f-8a5b-6c7d8e9f0a01",
+      "status": "awaiting_candidate",
+      "progress": { "minimum": 2, "requested": 0, "completed": 0, "declined": 0, "pending": 0 },
+      "created": true
+    }
+    ```
+
+    Keep the check's id for the next steps:
+
+    ```bash
+    export CHECK_ID="5f0a1b2c-3d4e-4f5a-9b6c-7d8e9f0a1b01"
+    ```
+  </Step>
+  <Step title="Play the candidate">
+    In a live account the candidate fills in a form. In the sandbox, `simulate` does it for them and names as many references as the check asks for.
+
+    ```bash
+    curl -X POST "$VITAY_API/v1/sandbox/reference_checks/$CHECK_ID/simulate" \
+      -H "Authorization: Bearer $VITAY_API_KEY" \
+      -H "Content-Type: application/json" \
+      -d '{ "action": "candidate_submits" }'
+    ```
+
+    The check moves to `awaiting_references`, and `references` lists who was named.
+  </Step>
+  <Step title="Play the references">
+    Each call answers for the oldest reference still waiting. Send it twice, once for each reference.
+
+    ```bash
+    curl -X POST "$VITAY_API/v1/sandbox/reference_checks/$CHECK_ID/simulate" \
+      -H "Authorization: Bearer $VITAY_API_KEY" \
+      -H "Content-Type: application/json" \
+      -d '{ "action": "reference_completes" }'
+    ```
+
+    After the second call, `reference_check.status` is `completed`. If `progress.minimum` is higher than 2 because your account requires certain relationships, repeat the call until the status changes.
+  </Step>
+  <Step title="Read the report">
+    <CodeGroup>
+    ```bash JSON
+    curl "$VITAY_API/v1/reference_checks/$CHECK_ID/report" \
+      -H "Authorization: Bearer $VITAY_API_KEY"
+    ```
+
+    ```bash PDF
+    curl "$VITAY_API/v1/reference_checks/$CHECK_ID/report" \
+      -H "Authorization: Bearer $VITAY_API_KEY" \
+      -H "Accept: application/pdf" \
+      -o report.pdf
+    ```
+    </CodeGroup>
+
+    ```json
+    {
+      "object": "report",
+      "reference_check_id": "5f0a1b2c-3d4e-4f5a-9b6c-7d8e9f0a1b01",
+      "scores": { "overall": 90, "behavioural": 80, "technical": 100, "functional": null },
+      "references": [
+        {
+          "status": "completed",
+          "first_name": "Katherine",
+          "answers": [
+            {
+              "question": "How well did Grace work in a team?",
+              "type": "rating",
+              "value": 4,
+              "scale": 5,
+              "comment": "Always the first to help a colleague."
+            }
+          ]
+        }
+      ]
+    }
+    ```
+  </Step>
+</Steps>
+
+To see the same check in Vitay, open the sandbox account from the **Sandbox** row of the **API keys** card, or from the account switcher.
+
+## Move to a live key
+
+Create a second key with **Live** under **Environment** and use it in place of the sandbox key. Two things change:
+
+- `POST /v1/reference_checks` emails or texts a real person straight away, unless you send `scheduled_for`.
+- `simulate` answers `403 sandbox_only`. Follow the check by [polling](/developers/requests#poll-for-changes) instead.
+
+## Troubleshooting
+
+<AccordionGroup>
+  <Accordion title="There's no API keys card on the Developers tab">
+    Either the API isn't turned on for your account, or your role doesn't have the **Manage integrations** permission. Write to [hello@vitay.io](mailto:hello@vitay.io) for the first. An administrator of your account can fix the second.
+  </Accordion>
+  <Accordion title="Every request answers 401 invalid_api_key">
+    The base URL may be for another region. A `_ca_` key only works on `https://api.vitay.ca`. See [invalid_api_key](/developers/errors#invalid_api_key) for the other causes.
+  </Accordion>
+  <Accordion title="422 validation_failed on the email or phone">
+    The sandbox only takes [reserved contacts](/developers/authentication#sandbox). Use an `@example.com` address and a phone number like `+12025550123`.
+  </Accordion>
+  <Accordion title="422 validation_failed on question_set_id">
+    The account has several question sets and no default. List them with `GET /v1/question_sets` and send one as `question_set_id`.
+  </Accordion>
+  <Accordion title="The check comes back with created: false">
+    The candidate already has an open check, so Vitay returned that one. Cancel it, finish it, or use another `external_id` and email.
+  </Accordion>
+</AccordionGroup>
+
+## Related articles
+
+<CardGroup cols={2}>
+  <Card title="Reference check lifecycle" icon="diagram-project" href="/developers/reference-checks" />
+  <Card title="Retries, lists and limits" icon="rotate" href="/developers/requests" />
+</CardGroup>
+
+{/* source: api openapi/v1.yaml examples; api app/controllers/api/platform/{me,reference_checks,sandbox,reports}_controller.rb; api app/services/sandbox/simulator.rb; app projects/configuration settings/developers API keys card + i18n SETTINGS.DEVELOPERS.api_keys.* */}
