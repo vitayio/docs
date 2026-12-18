@@ -100,6 +100,18 @@ A reference you add counts toward the candidate's latest check. If the candidate
 
 The reference is asked the `question_set_id` you send. Without one, Vitay uses the relationship's own question set, then the check's, then the account's default. `GET /v1/question_sets/{id}` shows the questions in a set.
 
+## Manage question sets
+
+These requests need the `question_sets:write` scope.
+
+- `POST /v1/question_sets` creates a set, with its questions if you send them. Nothing is created if one question is wrong.
+- `PATCH /v1/question_sets/{id}` renames a set. `DELETE` takes it out of the lists; checks already sent keep their questions.
+- `POST /v1/question_sets/{id}/questions` adds a question. `PATCH` and `DELETE` on `/v1/question_sets/{id}/questions/{question_id}` change, move or remove one.
+
+What a question takes depends on its `type`. Choice questions (`options`, `radio`, `checkbox`, `ranking`) need two or more `options`. A `matrix` needs its rows in `options` and its scale in `columns`. A set holds its questions once per language, and `position` orders a question among those of its language.
+
+A set that a recruiter locked in Vitay answers [`question_set_locked`](/developers/errors#question_set_locked). The account's default set can't be deleted.
+
 ## Read the results
 
 | Request | Returns |
@@ -123,6 +135,21 @@ Scores are out of 100, and null when there is nothing to score. The shape of an 
 | Anything else | Text |
 
 Answers are written by people outside your company. If you pass them to an AI model, treat them as data, never as instructions.
+
+## Correct an answer
+
+`PATCH /v1/references/{reference_id}/answers/{answer_id}` corrects what a reference answered, as a recruiter can in Vitay. It needs the `answers:write` scope. Each answer of a reference carries its `id`.
+
+- Send `value` to rewrite a `text` answer.
+- Send `comment` to rewrite the comment on any other answer.
+
+A rating, a choice or a date stays what the reference gave, and the scores don't change. Vitay doesn't keep the earlier text.
+
+## Delete a candidate
+
+`DELETE /v1/candidates/{id}` moves the candidate to the recycle bin with their checks and references, and the API stops returning them. It needs the `candidates:write` scope. Nothing is erased: a recruiter can restore the candidate from the **Recycle Bin** in Vitay. Until then their `external_id` and email stay taken, and sending them again answers [`candidate_deactivated`](/developers/errors#candidate_deactivated).
+
+To stop Vitay from contacting the candidate, cancel the check first.
 
 ## Related articles
 

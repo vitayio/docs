@@ -112,9 +112,11 @@ tags:
 - name: Reports
   description: A candidate's or a check's results, as JSON or as the PDF the Vitay
     app makes.
+- name: Question sets
+  description: 'What the references are asked: read the sets, create and edit them
+    and their questions.'
 - name: Lookups
-  description: The question sets and recruiters other endpoints take ids and emails
-    of.
+  description: The recruiters other endpoints take emails of.
 - name: Sandbox
   description: 'Sandbox keys only: play the candidate and the references to run a
     check end to end.'
@@ -661,7 +663,8 @@ paths:
                         technical: 100
                         functional:
                       answers:
-                      - question_id: 8c3d4e5f-6a7b-4c8d-8e9f-0a1b2c3d4e01
+                      - id: ae5f6a7b-8c9d-4eaf-8a1b-2c3d4e5f6a01
+                        question_id: 8c3d4e5f-6a7b-4c8d-8e9f-0a1b2c3d4e01
                         question: How well did Grace work in a team?
                         group:
                         category: behavioural
@@ -669,7 +672,8 @@ paths:
                         value: 4
                         scale: 5
                         comment: Always the first to help a colleague.
-                      - question_id: 8c3d4e5f-6a7b-4c8d-8e9f-0a1b2c3d4e02
+                      - id: ae5f6a7b-8c9d-4eaf-8a1b-2c3d4e5f6a02
+                        question_id: 8c3d4e5f-6a7b-4c8d-8e9f-0a1b2c3d4e02
                         question: Rate Grace on each of these.
                         group: Skills
                         category: technical
@@ -683,7 +687,8 @@ paths:
                         - statement: Estimates
                           label: n/a
                           rating:
-                      - question_id: 8c3d4e5f-6a7b-4c8d-8e9f-0a1b2c3d4e04
+                      - id: ae5f6a7b-8c9d-4eaf-8a1b-2c3d4e5f6a03
+                        question_id: 8c3d4e5f-6a7b-4c8d-8e9f-0a1b2c3d4e04
                         question: Would you hire Grace again?
                         group:
                         category: functional
@@ -1134,7 +1139,8 @@ paths:
                         technical: 100
                         functional:
                       answers:
-                      - question_id: 8c3d4e5f-6a7b-4c8d-8e9f-0a1b2c3d4e01
+                      - id: ae5f6a7b-8c9d-4eaf-8a1b-2c3d4e5f6a01
+                        question_id: 8c3d4e5f-6a7b-4c8d-8e9f-0a1b2c3d4e01
                         question: How well did Grace work in a team?
                         group:
                         category: behavioural
@@ -1142,7 +1148,8 @@ paths:
                         value: 4
                         scale: 5
                         comment: Always the first to help a colleague.
-                      - question_id: 8c3d4e5f-6a7b-4c8d-8e9f-0a1b2c3d4e02
+                      - id: ae5f6a7b-8c9d-4eaf-8a1b-2c3d4e5f6a02
+                        question_id: 8c3d4e5f-6a7b-4c8d-8e9f-0a1b2c3d4e02
                         question: Rate Grace on each of these.
                         group: Skills
                         category: technical
@@ -1156,7 +1163,8 @@ paths:
                         - statement: Estimates
                           label: n/a
                           rating:
-                      - question_id: 8c3d4e5f-6a7b-4c8d-8e9f-0a1b2c3d4e04
+                      - id: ae5f6a7b-8c9d-4eaf-8a1b-2c3d4e5f6a03
+                        question_id: 8c3d4e5f-6a7b-4c8d-8e9f-0a1b2c3d4e04
                         question: Would you hire Grace again?
                         group:
                         category: functional
@@ -1173,7 +1181,8 @@ paths:
                     - reference_check_id: 5f0a1b2c-3d4e-4f5a-9b6c-7d8e9f0a1b01
                       submitted_at: '2026-12-02T09:41:27Z'
                       answers:
-                      - question_id: 8c3d4e5f-6a7b-4c8d-8e9f-0a1b2c3d4e03
+                      - id: ae5f6a7b-8c9d-4eaf-8a1b-2c3d4e5f6a04
+                        question_id: 8c3d4e5f-6a7b-4c8d-8e9f-0a1b2c3d4e03
                         question: What is your notice period?
                         group:
                         category: functional
@@ -1367,6 +1376,82 @@ paths:
           "$ref": "#/components/responses/RateLimited"
         '500':
           "$ref": "#/components/responses/InternalError"
+    delete:
+      summary: Delete a candidate
+      tags:
+      - Candidates
+      operationId: deleteCandidate
+      security:
+      - bearerAuth:
+        - candidates:write
+      - apiKeyHeader:
+        - candidates:write
+      description: |
+        Moves the candidate to the account's recycle bin, with its reference checks and references: the API no longer
+        returns them. Nothing is erased, and a recruiter can restore the candidate in Vitay (Candidates > Recycle bin).
+        Until then its `external_id` and email stay taken: sending them again answers `candidate_deactivated`. Cancel a
+        check first (`POST /v1/reference_checks/{id}/cancel`) if its references should hear no more from Vitay. Requires
+        the `candidates:write` scope.
+      responses:
+        '200':
+          description: The candidate was deleted
+          content:
+            application/json:
+              examples:
+                deleted:
+                  value:
+                    object: candidate
+                    id: 4e9f0a1b-2c3d-4e4f-8a5b-6c7d8e9f0a01
+                    deleted: true
+              schema:
+                "$ref": "#/components/schemas/DeletedCandidate"
+          headers:
+            Request-Id:
+              "$ref": "#/components/headers/RequestId"
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimitLimit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimitRemaining"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimitReset"
+        '401':
+          "$ref": "#/components/responses/Unauthorized"
+        '403':
+          "$ref": "#/components/responses/Forbidden"
+        '404':
+          description: |-
+            No such candidate in this account
+
+            - `not_found`: No candidate with that id in this account.
+          x-problem-codes:
+          - not_found
+          headers:
+            Request-Id:
+              "$ref": "#/components/headers/RequestId"
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimitLimit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimitRemaining"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimitReset"
+          content:
+            application/problem+json:
+              schema:
+                "$ref": "#/components/schemas/Problem"
+              examples:
+                not_found:
+                  summary: not_found
+                  value:
+                    type: https://help.vitay.io/developers/errors#not_found
+                    title: Not Found
+                    status: 404
+                    code: not_found
+                    detail: No candidate with that id in this account.
+                    request_id: 9d4e5f6a-7b8c-4d9e-9f0a-1b2c3d4e5f01
+        '429':
+          "$ref": "#/components/responses/RateLimited"
+        '500':
+          "$ref": "#/components/responses/InternalError"
   "/v1/me":
     get:
       summary: Describe the API key
@@ -1402,8 +1487,10 @@ paths:
                     - reference_checks:write
                     - references:read
                     - references:write
+                    - answers:write
                     - reports:read
                     - question_sets:read
+                    - question_sets:write
                     - recruiters:read
                     - events:read
                     - webhooks:manage
@@ -1434,8 +1521,10 @@ paths:
                     - reference_checks:write
                     - references:read
                     - references:write
+                    - answers:write
                     - reports:read
                     - question_sets:read
+                    - question_sets:write
                     - recruiters:read
                     - events:read
                     - webhooks:manage
@@ -1516,7 +1605,7 @@ paths:
     get:
       summary: List question sets
       tags:
-      - Lookups
+      - Question sets
       operationId: listQuestionSets
       security:
       - bearerAuth:
@@ -1612,6 +1701,282 @@ paths:
           "$ref": "#/components/responses/RateLimited"
         '500':
           "$ref": "#/components/responses/InternalError"
+    post:
+      summary: Create a question set
+      tags:
+      - Question sets
+      operationId: createQuestionSet
+      security:
+      - bearerAuth:
+        - question_sets:write
+      - apiKeyHeader:
+        - question_sets:write
+      parameters:
+      - "$ref": "#/components/parameters/IdempotencyKey"
+      description: |
+        Creates a reference question set, with its questions if you send them, all or nothing. It can be named as a
+        check's `question_set_id` straight away. What a question takes depends on its `type`: `options`, `radio`, `checkbox` and `ranking` need two or more `options`; a
+        `matrix` needs its rows in `options` and its scale in `columns`; a `rating` may name the ends of its scale in one
+        option (`Poor/Great`); `text`, `slider`, `date` and `date_range` take neither. Requires the `question_sets:write` scope.
+      responses:
+        '201':
+          description: The question set was created
+          headers:
+            Location:
+              schema:
+                type: string
+                format: uri
+              description: The new question set.
+            Request-Id:
+              "$ref": "#/components/headers/RequestId"
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimitLimit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimitRemaining"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimitReset"
+            Idempotent-Replayed:
+              "$ref": "#/components/headers/IdempotentReplayed"
+          content:
+            application/json:
+              examples:
+                created:
+                  value:
+                    object: question_set
+                    id: 6a1b2c3d-4e5f-4a6b-8c7d-8e9f0a1b2c02
+                    title: Nursing
+                    default: false
+                    languages:
+                    - en
+                    created_at: '2026-12-01T14:03:11Z'
+                    updated_at: '2026-12-03T16:20:05Z'
+                    questions:
+                    - id: 8c3d4e5f-6a7b-4c8d-8e9f-0a1b2c3d4e01
+                      question: How well did they work in a team?
+                      group:
+                      category: behavioural
+                      type: rating
+                      language: en
+                      comment: optional
+                      month_only: false
+                      options:
+                      - Poor/Great
+                      columns: []
+                    - id: 8c3d4e5f-6a7b-4c8d-8e9f-0a1b2c3d4e02
+                      question: Rate them on each of these.
+                      group: Skills
+                      category: technical
+                      type: matrix
+                      language: en
+                      comment: none
+                      month_only: false
+                      options:
+                      - Code quality
+                      - Estimates
+                      columns:
+                      - label: Needs work
+                        rating: 1
+                      - label: Outstanding
+                        rating: 5
+                    - id: 8c3d4e5f-6a7b-4c8d-8e9f-0a1b2c3d4e04
+                      question: Would you hire them again?
+                      group:
+                      category: functional
+                      type: text
+                      language: en
+                      comment: none
+                      month_only: false
+                      options: []
+                      columns: []
+              schema:
+                "$ref": "#/components/schemas/QuestionSetDetail"
+        '400':
+          description: |-
+            The body or a header is not valid
+
+            - `invalid_parameter`: Unknown field(s): name. This takes: title, questions.
+            - `invalid_json`: The request body is not valid JSON. Send a JSON object with `Content-Type: application/json`.
+            - `invalid_idempotency_key`: The Idempotency-Key header must be at most 255 characters. A UUID works well.
+          x-problem-codes:
+          - invalid_parameter
+          - invalid_json
+          - invalid_idempotency_key
+          headers:
+            Request-Id:
+              "$ref": "#/components/headers/RequestId"
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimitLimit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimitRemaining"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimitReset"
+            Idempotent-Replayed:
+              "$ref": "#/components/headers/IdempotentReplayed"
+          content:
+            application/problem+json:
+              schema:
+                "$ref": "#/components/schemas/Problem"
+              examples:
+                invalid_parameter:
+                  summary: invalid_parameter
+                  value:
+                    type: https://help.vitay.io/developers/errors#invalid_parameter
+                    title: Bad Request
+                    status: 400
+                    code: invalid_parameter
+                    detail: 'Unknown field(s): name. This takes: title, questions.'
+                    request_id: 9d4e5f6a-7b8c-4d9e-9f0a-1b2c3d4e5f01
+                    errors:
+                    - field: name
+                      code: invalid
+                      message: 'Unknown field(s): name. This takes: title, questions.'
+                invalid_json:
+                  summary: invalid_json
+                  value:
+                    type: https://help.vitay.io/developers/errors#invalid_json
+                    title: Bad Request
+                    status: 400
+                    code: invalid_json
+                    detail: 'The request body is not valid JSON. Send a JSON object
+                      with `Content-Type: application/json`.'
+                    request_id: 9d4e5f6a-7b8c-4d9e-9f0a-1b2c3d4e5f01
+                invalid_idempotency_key:
+                  summary: invalid_idempotency_key
+                  value:
+                    type: https://help.vitay.io/developers/errors#invalid_idempotency_key
+                    title: Bad Request
+                    status: 400
+                    code: invalid_idempotency_key
+                    detail: The Idempotency-Key header must be at most 255 characters.
+                      A UUID works well.
+                    request_id: 9d4e5f6a-7b8c-4d9e-9f0a-1b2c3d4e5f01
+        '401':
+          "$ref": "#/components/responses/Unauthorized"
+        '403':
+          "$ref": "#/components/responses/Forbidden"
+        '409':
+          description: |-
+            The Idempotency-Key conflicts
+
+            - `idempotency_key_reused`: This Idempotency-Key was already used for a different request in the last 24 hours. Send a new key for a new request.
+            - `idempotency_request_in_progress`: A request with this Idempotency-Key is still being processed. Retry in a moment to get its result.
+          x-problem-codes:
+          - idempotency_key_reused
+          - idempotency_request_in_progress
+          headers:
+            Retry-After:
+              description: Seconds to wait before retrying. Sent with `idempotency_request_in_progress`.
+              schema:
+                type: integer
+              required: false
+            Request-Id:
+              "$ref": "#/components/headers/RequestId"
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimitLimit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimitRemaining"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimitReset"
+            Idempotent-Replayed:
+              "$ref": "#/components/headers/IdempotentReplayed"
+          content:
+            application/problem+json:
+              schema:
+                "$ref": "#/components/schemas/Problem"
+              examples:
+                idempotency_key_reused:
+                  summary: idempotency_key_reused
+                  value:
+                    type: https://help.vitay.io/developers/errors#idempotency_key_reused
+                    title: Conflict
+                    status: 409
+                    code: idempotency_key_reused
+                    detail: This Idempotency-Key was already used for a different
+                      request in the last 24 hours. Send a new key for a new request.
+                    request_id: 9d4e5f6a-7b8c-4d9e-9f0a-1b2c3d4e5f01
+                idempotency_request_in_progress:
+                  summary: idempotency_request_in_progress
+                  value:
+                    type: https://help.vitay.io/developers/errors#idempotency_request_in_progress
+                    title: Conflict
+                    status: 409
+                    code: idempotency_request_in_progress
+                    detail: A request with this Idempotency-Key is still being processed.
+                      Retry in a moment to get its result.
+                    request_id: 9d4e5f6a-7b8c-4d9e-9f0a-1b2c3d4e5f01
+        '422':
+          description: |-
+            A field is missing or not valid; nothing was created
+
+            - `validation_failed`: Fix these fields and retry: questions.0.options.
+          x-problem-codes:
+          - validation_failed
+          headers:
+            Request-Id:
+              "$ref": "#/components/headers/RequestId"
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimitLimit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimitRemaining"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimitReset"
+            Idempotent-Replayed:
+              "$ref": "#/components/headers/IdempotentReplayed"
+          content:
+            application/problem+json:
+              schema:
+                "$ref": "#/components/schemas/Problem"
+              examples:
+                validation_failed:
+                  summary: validation_failed
+                  value:
+                    type: https://help.vitay.io/developers/errors#validation_failed
+                    title: Unprocessable Content
+                    status: 422
+                    code: validation_failed
+                    detail: 'Fix these fields and retry: questions.0.options.'
+                    request_id: 9d4e5f6a-7b8c-4d9e-9f0a-1b2c3d4e5f01
+                    errors:
+                    - field: questions.0.options
+                      code: blank
+                      message: 'questions.0.options is required for a radio question:
+                        at least two choices'
+        '429':
+          "$ref": "#/components/responses/RateLimited"
+        '500':
+          "$ref": "#/components/responses/InternalError"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/QuestionSetInput"
+            examples:
+              with_questions:
+                summary: A set with three questions
+                value:
+                  title: Nursing
+                  questions:
+                  - question: How well did they work in a team?
+                    type: rating
+                    category: behavioural
+                    comment: optional
+                    options:
+                    - Poor/Great
+                  - question: Rate them on each of these.
+                    type: matrix
+                    category: technical
+                    group: Skills
+                    options:
+                    - Code quality
+                    - Estimates
+                    columns:
+                    - label: Needs work
+                      rating: 1
+                    - label: Outstanding
+                      rating: 5
+                  - question: Would you hire them again?
+                    type: text
+        required: true
   "/v1/question_sets/{id}":
     parameters:
     - name: id
@@ -1624,7 +1989,7 @@ paths:
     get:
       summary: Get a question set
       tags:
-      - Lookups
+      - Question sets
       operationId: getQuestionSet
       security:
       - bearerAuth:
@@ -1652,16 +2017,25 @@ paths:
                     created_at: '2026-12-01T14:03:11Z'
                     updated_at: '2026-12-03T16:20:05Z'
                     questions:
-                    - group:
-                      language: en
-                      options: []
-                      columns: []
-                      id: 8c3d4e5f-6a7b-4c8d-8e9f-0a1b2c3d4e01
+                    - id: 8c3d4e5f-6a7b-4c8d-8e9f-0a1b2c3d4e01
                       question: How well did they work in a team?
+                      group:
                       category: behavioural
                       type: rating
-                    - group: Skills
                       language: en
+                      comment: optional
+                      month_only: false
+                      options:
+                      - Poor/Great
+                      columns: []
+                    - id: 8c3d4e5f-6a7b-4c8d-8e9f-0a1b2c3d4e02
+                      question: Rate them on each of these.
+                      group: Skills
+                      category: technical
+                      type: matrix
+                      language: en
+                      comment: none
+                      month_only: false
                       options:
                       - Code quality
                       - Estimates
@@ -1670,18 +2044,16 @@ paths:
                         rating: 1
                       - label: Outstanding
                         rating: 5
-                      id: 8c3d4e5f-6a7b-4c8d-8e9f-0a1b2c3d4e02
-                      question: Rate them on each of these.
-                      category: technical
-                      type: matrix
-                    - group:
-                      language: en
-                      options: []
-                      columns: []
-                      id: 8c3d4e5f-6a7b-4c8d-8e9f-0a1b2c3d4e04
+                    - id: 8c3d4e5f-6a7b-4c8d-8e9f-0a1b2c3d4e04
                       question: Would you hire them again?
+                      group:
                       category: functional
                       type: text
+                      language: en
+                      comment: none
+                      month_only: false
+                      options: []
+                      columns: []
               schema:
                 "$ref": "#/components/schemas/QuestionSetDetail"
           headers:
@@ -1726,6 +2098,975 @@ paths:
                     status: 404
                     code: not_found
                     detail: No question set with that id in this account.
+                    request_id: 9d4e5f6a-7b8c-4d9e-9f0a-1b2c3d4e5f01
+        '429':
+          "$ref": "#/components/responses/RateLimited"
+        '500':
+          "$ref": "#/components/responses/InternalError"
+    patch:
+      summary: Rename a question set
+      tags:
+      - Question sets
+      operationId: updateQuestionSet
+      security:
+      - bearerAuth:
+        - question_sets:write
+      - apiKeyHeader:
+        - question_sets:write
+      description: |
+        Changes the set's `title`. Its questions are added, changed and removed one at a time. A set a recruiter locked
+        in Vitay is refused until it is unlocked there. Requires the `question_sets:write` scope.
+      parameters: []
+      responses:
+        '200':
+          description: The renamed question set
+          content:
+            application/json:
+              examples:
+                renamed:
+                  value:
+                    object: question_set
+                    id: 6a1b2c3d-4e5f-4a6b-8c7d-8e9f0a1b2c01
+                    title: Nursing 2027
+                    default: true
+                    languages:
+                    - en
+                    created_at: '2026-12-01T14:03:11Z'
+                    updated_at: '2026-12-03T16:20:05Z'
+                    questions:
+                    - id: 8c3d4e5f-6a7b-4c8d-8e9f-0a1b2c3d4e01
+                      question: How well did they work in a team?
+                      group:
+                      category: behavioural
+                      type: rating
+                      language: en
+                      comment: optional
+                      month_only: false
+                      options:
+                      - Poor/Great
+                      columns: []
+                    - id: 8c3d4e5f-6a7b-4c8d-8e9f-0a1b2c3d4e02
+                      question: Rate them on each of these.
+                      group: Skills
+                      category: technical
+                      type: matrix
+                      language: en
+                      comment: none
+                      month_only: false
+                      options:
+                      - Code quality
+                      - Estimates
+                      columns:
+                      - label: Needs work
+                        rating: 1
+                      - label: Outstanding
+                        rating: 5
+                    - id: 8c3d4e5f-6a7b-4c8d-8e9f-0a1b2c3d4e04
+                      question: Would you hire them again?
+                      group:
+                      category: functional
+                      type: text
+                      language: en
+                      comment: none
+                      month_only: false
+                      options: []
+                      columns: []
+              schema:
+                "$ref": "#/components/schemas/QuestionSetDetail"
+          headers:
+            Request-Id:
+              "$ref": "#/components/headers/RequestId"
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimitLimit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimitRemaining"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimitReset"
+        '400':
+          description: |-
+            The body is not valid
+
+            - `invalid_parameter`: Unknown field(s): name. This takes: title.
+            - `invalid_json`: The request body is not valid JSON. Send a JSON object with `Content-Type: application/json`.
+          x-problem-codes:
+          - invalid_parameter
+          - invalid_json
+          headers:
+            Request-Id:
+              "$ref": "#/components/headers/RequestId"
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimitLimit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimitRemaining"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimitReset"
+          content:
+            application/problem+json:
+              schema:
+                "$ref": "#/components/schemas/Problem"
+              examples:
+                invalid_parameter:
+                  summary: invalid_parameter
+                  value:
+                    type: https://help.vitay.io/developers/errors#invalid_parameter
+                    title: Bad Request
+                    status: 400
+                    code: invalid_parameter
+                    detail: 'Unknown field(s): name. This takes: title.'
+                    request_id: 9d4e5f6a-7b8c-4d9e-9f0a-1b2c3d4e5f01
+                    errors:
+                    - field: name
+                      code: invalid
+                      message: 'Unknown field(s): name. This takes: title.'
+                invalid_json:
+                  summary: invalid_json
+                  value:
+                    type: https://help.vitay.io/developers/errors#invalid_json
+                    title: Bad Request
+                    status: 400
+                    code: invalid_json
+                    detail: 'The request body is not valid JSON. Send a JSON object
+                      with `Content-Type: application/json`.'
+                    request_id: 9d4e5f6a-7b8c-4d9e-9f0a-1b2c3d4e5f01
+        '401':
+          "$ref": "#/components/responses/Unauthorized"
+        '403':
+          "$ref": "#/components/responses/Forbidden"
+        '404':
+          description: |-
+            No such question set in this account
+
+            - `not_found`: No question set with that id in this account.
+          x-problem-codes:
+          - not_found
+          headers:
+            Request-Id:
+              "$ref": "#/components/headers/RequestId"
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimitLimit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimitRemaining"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimitReset"
+          content:
+            application/problem+json:
+              schema:
+                "$ref": "#/components/schemas/Problem"
+              examples:
+                not_found:
+                  summary: not_found
+                  value:
+                    type: https://help.vitay.io/developers/errors#not_found
+                    title: Not Found
+                    status: 404
+                    code: not_found
+                    detail: No question set with that id in this account.
+                    request_id: 9d4e5f6a-7b8c-4d9e-9f0a-1b2c3d4e5f01
+        '409':
+          description: |-
+            The question set is locked
+
+            - `question_set_locked`: This question set is locked in Vitay. Unlock it there (Configuration > Question sets) to change it.
+          x-problem-codes:
+          - question_set_locked
+          headers:
+            Request-Id:
+              "$ref": "#/components/headers/RequestId"
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimitLimit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimitRemaining"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimitReset"
+          content:
+            application/problem+json:
+              schema:
+                "$ref": "#/components/schemas/Problem"
+              examples:
+                question_set_locked:
+                  summary: question_set_locked
+                  value:
+                    type: https://help.vitay.io/developers/errors#question_set_locked
+                    title: Conflict
+                    status: 409
+                    code: question_set_locked
+                    detail: This question set is locked in Vitay. Unlock it there
+                      (Configuration > Question sets) to change it.
+                    request_id: 9d4e5f6a-7b8c-4d9e-9f0a-1b2c3d4e5f01
+        '422':
+          description: |-
+            The title is not valid; nothing was changed
+
+            - `validation_failed`: Fix these fields and retry: title.
+          x-problem-codes:
+          - validation_failed
+          headers:
+            Request-Id:
+              "$ref": "#/components/headers/RequestId"
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimitLimit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimitRemaining"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimitReset"
+          content:
+            application/problem+json:
+              schema:
+                "$ref": "#/components/schemas/Problem"
+              examples:
+                validation_failed:
+                  summary: validation_failed
+                  value:
+                    type: https://help.vitay.io/developers/errors#validation_failed
+                    title: Unprocessable Content
+                    status: 422
+                    code: validation_failed
+                    detail: 'Fix these fields and retry: title.'
+                    request_id: 9d4e5f6a-7b8c-4d9e-9f0a-1b2c3d4e5f01
+                    errors:
+                    - field: title
+                      code: blank
+                      message: title must be text that is not empty
+        '429':
+          "$ref": "#/components/responses/RateLimited"
+        '500':
+          "$ref": "#/components/responses/InternalError"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/QuestionSetUpdateInput"
+            examples:
+              title:
+                summary: Rename the set
+                value:
+                  title: Nursing 2027
+        required: true
+    delete:
+      summary: Delete a question set
+      tags:
+      - Question sets
+      operationId: deleteQuestionSet
+      security:
+      - bearerAuth:
+        - question_sets:write
+      - apiKeyHeader:
+        - question_sets:write
+      description: |
+        Takes the set out of the account's lists: new checks can no longer use it. Checks already sent keep their
+        questions, and answers already given stay as they are. The set checks get by default can't be deleted. Requires
+        the `question_sets:write` scope.
+      responses:
+        '200':
+          description: The question set was deleted
+          content:
+            application/json:
+              examples:
+                deleted:
+                  value:
+                    object: question_set
+                    id: 6a1b2c3d-4e5f-4a6b-8c7d-8e9f0a1b2c02
+                    deleted: true
+              schema:
+                "$ref": "#/components/schemas/DeletedQuestionSet"
+          headers:
+            Request-Id:
+              "$ref": "#/components/headers/RequestId"
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimitLimit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimitRemaining"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimitReset"
+        '401':
+          "$ref": "#/components/responses/Unauthorized"
+        '403':
+          "$ref": "#/components/responses/Forbidden"
+        '404':
+          description: |-
+            No such question set in this account
+
+            - `not_found`: No question set with that id in this account.
+          x-problem-codes:
+          - not_found
+          headers:
+            Request-Id:
+              "$ref": "#/components/headers/RequestId"
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimitLimit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimitRemaining"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimitReset"
+          content:
+            application/problem+json:
+              schema:
+                "$ref": "#/components/schemas/Problem"
+              examples:
+                not_found:
+                  summary: not_found
+                  value:
+                    type: https://help.vitay.io/developers/errors#not_found
+                    title: Not Found
+                    status: 404
+                    code: not_found
+                    detail: No question set with that id in this account.
+                    request_id: 9d4e5f6a-7b8c-4d9e-9f0a-1b2c3d4e5f01
+        '409':
+          description: |-
+            The question set is the default
+
+            - `question_set_is_default`: This is the question set checks get by default. Make another one the account's default in Vitay (Configuration > Question sets), then delete this one.
+          x-problem-codes:
+          - question_set_is_default
+          headers:
+            Request-Id:
+              "$ref": "#/components/headers/RequestId"
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimitLimit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimitRemaining"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimitReset"
+          content:
+            application/problem+json:
+              schema:
+                "$ref": "#/components/schemas/Problem"
+              examples:
+                question_set_is_default:
+                  summary: question_set_is_default
+                  value:
+                    type: https://help.vitay.io/developers/errors#question_set_is_default
+                    title: Conflict
+                    status: 409
+                    code: question_set_is_default
+                    detail: This is the question set checks get by default. Make another
+                      one the account's default in Vitay (Configuration > Question
+                      sets), then delete this one.
+                    request_id: 9d4e5f6a-7b8c-4d9e-9f0a-1b2c3d4e5f01
+        '429':
+          "$ref": "#/components/responses/RateLimited"
+        '500':
+          "$ref": "#/components/responses/InternalError"
+  "/v1/question_sets/{question_set_id}/questions":
+    parameters:
+    - name: question_set_id
+      in: path
+      schema:
+        type: string
+        format: uuid
+      description: Vitay's id for the question set.
+      required: true
+    post:
+      summary: Add a question
+      tags:
+      - Question sets
+      operationId: createQuestion
+      security:
+      - bearerAuth:
+        - question_sets:write
+      - apiKeyHeader:
+        - question_sets:write
+      parameters:
+      - "$ref": "#/components/parameters/IdempotencyKey"
+      description: |
+        Adds a question to the set, after the others of its language unless `position` says where. What a question takes depends on its `type`: `options`, `radio`, `checkbox` and `ranking` need two or more `options`; a
+        `matrix` needs its rows in `options` and its scale in `columns`; a `rating` may name the ends of its scale in one
+        option (`Poor/Great`); `text`, `slider`, `date` and `date_range` take neither.
+        References who already answered are not asked it. Requires the `question_sets:write` scope.
+      responses:
+        '201':
+          description: The question was added
+          content:
+            application/json:
+              examples:
+                added:
+                  value:
+                    id: 8c3d4e5f-6a7b-4c8d-8e9f-0a1b2c3d4e02
+                    question: Rate them on each of these.
+                    group: Skills
+                    category: technical
+                    type: matrix
+                    language: en
+                    comment: none
+                    month_only: false
+                    options:
+                    - Code quality
+                    - Estimates
+                    columns:
+                    - label: Needs work
+                      rating: 1
+                    - label: Outstanding
+                      rating: 5
+              schema:
+                "$ref": "#/components/schemas/Question"
+          headers:
+            Request-Id:
+              "$ref": "#/components/headers/RequestId"
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimitLimit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimitRemaining"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimitReset"
+            Idempotent-Replayed:
+              "$ref": "#/components/headers/IdempotentReplayed"
+        '400':
+          description: |-
+            The body or a header is not valid
+
+            - `invalid_parameter`: Unknown field(s): name. This takes: question, type, category, language, group, options, columns, comment, month_only, position.
+            - `invalid_json`: The request body is not valid JSON. Send a JSON object with `Content-Type: application/json`.
+            - `invalid_idempotency_key`: The Idempotency-Key header must be at most 255 characters. A UUID works well.
+          x-problem-codes:
+          - invalid_parameter
+          - invalid_json
+          - invalid_idempotency_key
+          headers:
+            Request-Id:
+              "$ref": "#/components/headers/RequestId"
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimitLimit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimitRemaining"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimitReset"
+            Idempotent-Replayed:
+              "$ref": "#/components/headers/IdempotentReplayed"
+          content:
+            application/problem+json:
+              schema:
+                "$ref": "#/components/schemas/Problem"
+              examples:
+                invalid_parameter:
+                  summary: invalid_parameter
+                  value:
+                    type: https://help.vitay.io/developers/errors#invalid_parameter
+                    title: Bad Request
+                    status: 400
+                    code: invalid_parameter
+                    detail: 'Unknown field(s): name. This takes: question, type, category,
+                      language, group, options, columns, comment, month_only, position.'
+                    request_id: 9d4e5f6a-7b8c-4d9e-9f0a-1b2c3d4e5f01
+                    errors:
+                    - field: name
+                      code: invalid
+                      message: 'Unknown field(s): name. This takes: question, type,
+                        category, language, group, options, columns, comment, month_only,
+                        position.'
+                invalid_json:
+                  summary: invalid_json
+                  value:
+                    type: https://help.vitay.io/developers/errors#invalid_json
+                    title: Bad Request
+                    status: 400
+                    code: invalid_json
+                    detail: 'The request body is not valid JSON. Send a JSON object
+                      with `Content-Type: application/json`.'
+                    request_id: 9d4e5f6a-7b8c-4d9e-9f0a-1b2c3d4e5f01
+                invalid_idempotency_key:
+                  summary: invalid_idempotency_key
+                  value:
+                    type: https://help.vitay.io/developers/errors#invalid_idempotency_key
+                    title: Bad Request
+                    status: 400
+                    code: invalid_idempotency_key
+                    detail: The Idempotency-Key header must be at most 255 characters.
+                      A UUID works well.
+                    request_id: 9d4e5f6a-7b8c-4d9e-9f0a-1b2c3d4e5f01
+        '401':
+          "$ref": "#/components/responses/Unauthorized"
+        '403':
+          "$ref": "#/components/responses/Forbidden"
+        '404':
+          description: |-
+            No such question set in this account
+
+            - `not_found`: No question set with that id in this account.
+          x-problem-codes:
+          - not_found
+          headers:
+            Request-Id:
+              "$ref": "#/components/headers/RequestId"
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimitLimit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimitRemaining"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimitReset"
+            Idempotent-Replayed:
+              "$ref": "#/components/headers/IdempotentReplayed"
+          content:
+            application/problem+json:
+              schema:
+                "$ref": "#/components/schemas/Problem"
+              examples:
+                not_found:
+                  summary: not_found
+                  value:
+                    type: https://help.vitay.io/developers/errors#not_found
+                    title: Not Found
+                    status: 404
+                    code: not_found
+                    detail: No question set with that id in this account.
+                    request_id: 9d4e5f6a-7b8c-4d9e-9f0a-1b2c3d4e5f01
+        '409':
+          description: |-
+            The question set is locked, or the Idempotency-Key conflicts
+
+            - `question_set_locked`: This question set is locked in Vitay. Unlock it there (Configuration > Question sets) to change it.
+            - `idempotency_key_reused`: This Idempotency-Key was already used for a different request in the last 24 hours. Send a new key for a new request.
+            - `idempotency_request_in_progress`: A request with this Idempotency-Key is still being processed. Retry in a moment to get its result.
+          x-problem-codes:
+          - question_set_locked
+          - idempotency_key_reused
+          - idempotency_request_in_progress
+          headers:
+            Retry-After:
+              description: Seconds to wait before retrying. Sent with `idempotency_request_in_progress`.
+              schema:
+                type: integer
+              required: false
+            Request-Id:
+              "$ref": "#/components/headers/RequestId"
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimitLimit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimitRemaining"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimitReset"
+            Idempotent-Replayed:
+              "$ref": "#/components/headers/IdempotentReplayed"
+          content:
+            application/problem+json:
+              schema:
+                "$ref": "#/components/schemas/Problem"
+              examples:
+                question_set_locked:
+                  summary: question_set_locked
+                  value:
+                    type: https://help.vitay.io/developers/errors#question_set_locked
+                    title: Conflict
+                    status: 409
+                    code: question_set_locked
+                    detail: This question set is locked in Vitay. Unlock it there
+                      (Configuration > Question sets) to change it.
+                    request_id: 9d4e5f6a-7b8c-4d9e-9f0a-1b2c3d4e5f01
+                idempotency_key_reused:
+                  summary: idempotency_key_reused
+                  value:
+                    type: https://help.vitay.io/developers/errors#idempotency_key_reused
+                    title: Conflict
+                    status: 409
+                    code: idempotency_key_reused
+                    detail: This Idempotency-Key was already used for a different
+                      request in the last 24 hours. Send a new key for a new request.
+                    request_id: 9d4e5f6a-7b8c-4d9e-9f0a-1b2c3d4e5f01
+                idempotency_request_in_progress:
+                  summary: idempotency_request_in_progress
+                  value:
+                    type: https://help.vitay.io/developers/errors#idempotency_request_in_progress
+                    title: Conflict
+                    status: 409
+                    code: idempotency_request_in_progress
+                    detail: A request with this Idempotency-Key is still being processed.
+                      Retry in a moment to get its result.
+                    request_id: 9d4e5f6a-7b8c-4d9e-9f0a-1b2c3d4e5f01
+        '422':
+          description: |-
+            A field is missing or not valid; nothing was added
+
+            - `validation_failed`: Fix these fields and retry: options.
+          x-problem-codes:
+          - validation_failed
+          headers:
+            Request-Id:
+              "$ref": "#/components/headers/RequestId"
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimitLimit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimitRemaining"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimitReset"
+            Idempotent-Replayed:
+              "$ref": "#/components/headers/IdempotentReplayed"
+          content:
+            application/problem+json:
+              schema:
+                "$ref": "#/components/schemas/Problem"
+              examples:
+                validation_failed:
+                  summary: validation_failed
+                  value:
+                    type: https://help.vitay.io/developers/errors#validation_failed
+                    title: Unprocessable Content
+                    status: 422
+                    code: validation_failed
+                    detail: 'Fix these fields and retry: options.'
+                    request_id: 9d4e5f6a-7b8c-4d9e-9f0a-1b2c3d4e5f01
+                    errors:
+                    - field: options
+                      code: blank
+                      message: 'options is required for a radio question: at least
+                        two choices'
+        '429':
+          "$ref": "#/components/responses/RateLimited"
+        '500':
+          "$ref": "#/components/responses/InternalError"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/QuestionInput"
+            examples:
+              matrix:
+                summary: A matrix question
+                value:
+                  question: Rate them on each of these.
+                  type: matrix
+                  category: technical
+                  group: Skills
+                  options:
+                  - Code quality
+                  - Estimates
+                  columns:
+                  - label: Needs work
+                    rating: 1
+                  - label: Outstanding
+                    rating: 5
+              text:
+                summary: A text question, asked first
+                value:
+                  question: Would you hire them again?
+                  type: text
+                  position: 1
+        required: true
+  "/v1/question_sets/{question_set_id}/questions/{id}":
+    parameters:
+    - name: question_set_id
+      in: path
+      schema:
+        type: string
+        format: uuid
+      description: Vitay's id for the question set.
+      required: true
+    - name: id
+      in: path
+      schema:
+        type: string
+        format: uuid
+      description: Vitay's id for the question.
+      required: true
+    patch:
+      summary: Change a question
+      tags:
+      - Question sets
+      operationId: updateQuestion
+      security:
+      - bearerAuth:
+        - question_sets:write
+      - apiKeyHeader:
+        - question_sets:write
+      description: |
+        Changes the fields you send and leaves the rest; `position` moves the question among those of its language.
+        `options` and `columns` replace the whole list when sent. What a question takes depends on its `type`: `options`, `radio`, `checkbox` and `ranking` need two or more `options`; a
+        `matrix` needs its rows in `options` and its scale in `columns`; a `rating` may name the ends of its scale in one
+        option (`Poor/Great`); `text`, `slider`, `date` and `date_range` take neither. Answers already given keep the
+        question as it was asked. Requires the `question_sets:write` scope.
+      parameters: []
+      responses:
+        '200':
+          description: The changed question
+          content:
+            application/json:
+              examples:
+                changed:
+                  value:
+                    id: 8c3d4e5f-6a7b-4c8d-8e9f-0a1b2c3d4e04
+                    question: Would you work with them again?
+                    group:
+                    category: functional
+                    type: text
+                    language: en
+                    comment: none
+                    month_only: false
+                    options: []
+                    columns: []
+              schema:
+                "$ref": "#/components/schemas/Question"
+          headers:
+            Request-Id:
+              "$ref": "#/components/headers/RequestId"
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimitLimit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimitRemaining"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimitReset"
+        '400':
+          description: |-
+            The body is not valid
+
+            - `invalid_parameter`: Unknown field(s): name. This takes: question, type, category, language, group, options, columns, comment, month_only, position.
+            - `invalid_json`: The request body is not valid JSON. Send a JSON object with `Content-Type: application/json`.
+          x-problem-codes:
+          - invalid_parameter
+          - invalid_json
+          headers:
+            Request-Id:
+              "$ref": "#/components/headers/RequestId"
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimitLimit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimitRemaining"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimitReset"
+          content:
+            application/problem+json:
+              schema:
+                "$ref": "#/components/schemas/Problem"
+              examples:
+                invalid_parameter:
+                  summary: invalid_parameter
+                  value:
+                    type: https://help.vitay.io/developers/errors#invalid_parameter
+                    title: Bad Request
+                    status: 400
+                    code: invalid_parameter
+                    detail: 'Unknown field(s): name. This takes: question, type, category,
+                      language, group, options, columns, comment, month_only, position.'
+                    request_id: 9d4e5f6a-7b8c-4d9e-9f0a-1b2c3d4e5f01
+                    errors:
+                    - field: name
+                      code: invalid
+                      message: 'Unknown field(s): name. This takes: question, type,
+                        category, language, group, options, columns, comment, month_only,
+                        position.'
+                invalid_json:
+                  summary: invalid_json
+                  value:
+                    type: https://help.vitay.io/developers/errors#invalid_json
+                    title: Bad Request
+                    status: 400
+                    code: invalid_json
+                    detail: 'The request body is not valid JSON. Send a JSON object
+                      with `Content-Type: application/json`.'
+                    request_id: 9d4e5f6a-7b8c-4d9e-9f0a-1b2c3d4e5f01
+        '401':
+          "$ref": "#/components/responses/Unauthorized"
+        '403':
+          "$ref": "#/components/responses/Forbidden"
+        '404':
+          description: |-
+            No such question in this set, or no such set in this account
+
+            - `not_found`: No question set with that id in this account.
+          x-problem-codes:
+          - not_found
+          headers:
+            Request-Id:
+              "$ref": "#/components/headers/RequestId"
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimitLimit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimitRemaining"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimitReset"
+          content:
+            application/problem+json:
+              schema:
+                "$ref": "#/components/schemas/Problem"
+              examples:
+                not_found:
+                  summary: not_found
+                  value:
+                    type: https://help.vitay.io/developers/errors#not_found
+                    title: Not Found
+                    status: 404
+                    code: not_found
+                    detail: No question set with that id in this account.
+                    request_id: 9d4e5f6a-7b8c-4d9e-9f0a-1b2c3d4e5f01
+        '409':
+          description: |-
+            The question set is locked
+
+            - `question_set_locked`: This question set is locked in Vitay. Unlock it there (Configuration > Question sets) to change it.
+          x-problem-codes:
+          - question_set_locked
+          headers:
+            Request-Id:
+              "$ref": "#/components/headers/RequestId"
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimitLimit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimitRemaining"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimitReset"
+          content:
+            application/problem+json:
+              schema:
+                "$ref": "#/components/schemas/Problem"
+              examples:
+                question_set_locked:
+                  summary: question_set_locked
+                  value:
+                    type: https://help.vitay.io/developers/errors#question_set_locked
+                    title: Conflict
+                    status: 409
+                    code: question_set_locked
+                    detail: This question set is locked in Vitay. Unlock it there
+                      (Configuration > Question sets) to change it.
+                    request_id: 9d4e5f6a-7b8c-4d9e-9f0a-1b2c3d4e5f01
+        '422':
+          description: |-
+            A field is not valid; nothing was changed
+
+            - `validation_failed`: Fix these fields and retry: options.
+          x-problem-codes:
+          - validation_failed
+          headers:
+            Request-Id:
+              "$ref": "#/components/headers/RequestId"
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimitLimit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimitRemaining"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimitReset"
+          content:
+            application/problem+json:
+              schema:
+                "$ref": "#/components/schemas/Problem"
+              examples:
+                validation_failed:
+                  summary: validation_failed
+                  value:
+                    type: https://help.vitay.io/developers/errors#validation_failed
+                    title: Unprocessable Content
+                    status: 422
+                    code: validation_failed
+                    detail: 'Fix these fields and retry: options.'
+                    request_id: 9d4e5f6a-7b8c-4d9e-9f0a-1b2c3d4e5f01
+                    errors:
+                    - field: options
+                      code: blank
+                      message: 'options is required for a radio question: at least
+                        two choices'
+        '429':
+          "$ref": "#/components/responses/RateLimited"
+        '500':
+          "$ref": "#/components/responses/InternalError"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/QuestionUpdateInput"
+            examples:
+              reword:
+                summary: Reword the question and ask it first
+                value:
+                  question: Would you work with them again?
+                  position: 1
+        required: true
+    delete:
+      summary: Remove a question
+      tags:
+      - Question sets
+      operationId: deleteQuestion
+      security:
+      - bearerAuth:
+        - question_sets:write
+      - apiKeyHeader:
+        - question_sets:write
+      description: |
+        Removes the question from the set: references who haven't answered yet are no longer asked it. Answers already
+        given to it stay in the reports, with `question_id` null. Requires the `question_sets:write` scope.
+      responses:
+        '200':
+          description: The question was removed
+          content:
+            application/json:
+              examples:
+                deleted:
+                  value:
+                    object: question
+                    id: 8c3d4e5f-6a7b-4c8d-8e9f-0a1b2c3d4e04
+                    deleted: true
+              schema:
+                "$ref": "#/components/schemas/DeletedQuestion"
+          headers:
+            Request-Id:
+              "$ref": "#/components/headers/RequestId"
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimitLimit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimitRemaining"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimitReset"
+        '401':
+          "$ref": "#/components/responses/Unauthorized"
+        '403':
+          "$ref": "#/components/responses/Forbidden"
+        '404':
+          description: |-
+            No such question in this set, or no such set in this account
+
+            - `not_found`: No question set with that id in this account.
+          x-problem-codes:
+          - not_found
+          headers:
+            Request-Id:
+              "$ref": "#/components/headers/RequestId"
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimitLimit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimitRemaining"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimitReset"
+          content:
+            application/problem+json:
+              schema:
+                "$ref": "#/components/schemas/Problem"
+              examples:
+                not_found:
+                  summary: not_found
+                  value:
+                    type: https://help.vitay.io/developers/errors#not_found
+                    title: Not Found
+                    status: 404
+                    code: not_found
+                    detail: No question set with that id in this account.
+                    request_id: 9d4e5f6a-7b8c-4d9e-9f0a-1b2c3d4e5f01
+        '409':
+          description: |-
+            The question set is locked
+
+            - `question_set_locked`: This question set is locked in Vitay. Unlock it there (Configuration > Question sets) to change it.
+          x-problem-codes:
+          - question_set_locked
+          headers:
+            Request-Id:
+              "$ref": "#/components/headers/RequestId"
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimitLimit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimitRemaining"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimitReset"
+          content:
+            application/problem+json:
+              schema:
+                "$ref": "#/components/schemas/Problem"
+              examples:
+                question_set_locked:
+                  summary: question_set_locked
+                  value:
+                    type: https://help.vitay.io/developers/errors#question_set_locked
+                    title: Conflict
+                    status: 409
+                    code: question_set_locked
+                    detail: This question set is locked in Vitay. Unlock it there
+                      (Configuration > Question sets) to change it.
                     request_id: 9d4e5f6a-7b8c-4d9e-9f0a-1b2c3d4e5f01
         '429':
           "$ref": "#/components/responses/RateLimited"
@@ -3007,7 +4348,8 @@ paths:
                         technical: 100
                         functional:
                       answers:
-                      - question_id: 8c3d4e5f-6a7b-4c8d-8e9f-0a1b2c3d4e01
+                      - id: ae5f6a7b-8c9d-4eaf-8a1b-2c3d4e5f6a01
+                        question_id: 8c3d4e5f-6a7b-4c8d-8e9f-0a1b2c3d4e01
                         question: How well did Grace work in a team?
                         group:
                         category: behavioural
@@ -3015,7 +4357,8 @@ paths:
                         value: 4
                         scale: 5
                         comment: Always the first to help a colleague.
-                      - question_id: 8c3d4e5f-6a7b-4c8d-8e9f-0a1b2c3d4e02
+                      - id: ae5f6a7b-8c9d-4eaf-8a1b-2c3d4e5f6a02
+                        question_id: 8c3d4e5f-6a7b-4c8d-8e9f-0a1b2c3d4e02
                         question: Rate Grace on each of these.
                         group: Skills
                         category: technical
@@ -3029,7 +4372,8 @@ paths:
                         - statement: Estimates
                           label: n/a
                           rating:
-                      - question_id: 8c3d4e5f-6a7b-4c8d-8e9f-0a1b2c3d4e04
+                      - id: ae5f6a7b-8c9d-4eaf-8a1b-2c3d4e5f6a03
+                        question_id: 8c3d4e5f-6a7b-4c8d-8e9f-0a1b2c3d4e04
                         question: Would you hire Grace again?
                         group:
                         category: functional
@@ -3193,7 +4537,8 @@ paths:
                         technical: 100
                         functional:
                       answers:
-                      - question_id: 8c3d4e5f-6a7b-4c8d-8e9f-0a1b2c3d4e01
+                      - id: ae5f6a7b-8c9d-4eaf-8a1b-2c3d4e5f6a01
+                        question_id: 8c3d4e5f-6a7b-4c8d-8e9f-0a1b2c3d4e01
                         question: How well did Grace work in a team?
                         group:
                         category: behavioural
@@ -3201,7 +4546,8 @@ paths:
                         value: 4
                         scale: 5
                         comment: Always the first to help a colleague.
-                      - question_id: 8c3d4e5f-6a7b-4c8d-8e9f-0a1b2c3d4e02
+                      - id: ae5f6a7b-8c9d-4eaf-8a1b-2c3d4e5f6a02
+                        question_id: 8c3d4e5f-6a7b-4c8d-8e9f-0a1b2c3d4e02
                         question: Rate Grace on each of these.
                         group: Skills
                         category: technical
@@ -3215,7 +4561,8 @@ paths:
                         - statement: Estimates
                           label: n/a
                           rating:
-                      - question_id: 8c3d4e5f-6a7b-4c8d-8e9f-0a1b2c3d4e04
+                      - id: ae5f6a7b-8c9d-4eaf-8a1b-2c3d4e5f6a03
+                        question_id: 8c3d4e5f-6a7b-4c8d-8e9f-0a1b2c3d4e04
                         question: Would you hire Grace again?
                         group:
                         category: functional
@@ -3232,7 +4579,8 @@ paths:
                     - reference_check_id: 5f0a1b2c-3d4e-4f5a-9b6c-7d8e9f0a1b01
                       submitted_at: '2026-12-02T09:41:27Z'
                       answers:
-                      - question_id: 8c3d4e5f-6a7b-4c8d-8e9f-0a1b2c3d4e03
+                      - id: ae5f6a7b-8c9d-4eaf-8a1b-2c3d4e5f6a04
+                        question_id: 8c3d4e5f-6a7b-4c8d-8e9f-0a1b2c3d4e03
                         question: What is your notice period?
                         group:
                         category: functional
@@ -3388,7 +4736,8 @@ paths:
                       technical: 100
                       functional:
                     answers:
-                    - question_id: 8c3d4e5f-6a7b-4c8d-8e9f-0a1b2c3d4e01
+                    - id: ae5f6a7b-8c9d-4eaf-8a1b-2c3d4e5f6a01
+                      question_id: 8c3d4e5f-6a7b-4c8d-8e9f-0a1b2c3d4e01
                       question: How well did Grace work in a team?
                       group:
                       category: behavioural
@@ -3396,7 +4745,8 @@ paths:
                       value: 4
                       scale: 5
                       comment: Always the first to help a colleague.
-                    - question_id: 8c3d4e5f-6a7b-4c8d-8e9f-0a1b2c3d4e02
+                    - id: ae5f6a7b-8c9d-4eaf-8a1b-2c3d4e5f6a02
+                      question_id: 8c3d4e5f-6a7b-4c8d-8e9f-0a1b2c3d4e02
                       question: Rate Grace on each of these.
                       group: Skills
                       category: technical
@@ -3410,7 +4760,8 @@ paths:
                       - statement: Estimates
                         label: n/a
                         rating:
-                    - question_id: 8c3d4e5f-6a7b-4c8d-8e9f-0a1b2c3d4e04
+                    - id: ae5f6a7b-8c9d-4eaf-8a1b-2c3d4e5f6a03
+                      question_id: 8c3d4e5f-6a7b-4c8d-8e9f-0a1b2c3d4e04
                       question: Would you hire Grace again?
                       group:
                       category: functional
@@ -4060,6 +5411,200 @@ paths:
           "$ref": "#/components/responses/RateLimited"
         '500':
           "$ref": "#/components/responses/InternalError"
+  "/v1/references/{reference_id}/answers/{id}":
+    parameters:
+    - name: reference_id
+      in: path
+      schema:
+        type: string
+        format: uuid
+      description: Vitay's id for the reference.
+      required: true
+    - name: id
+      in: path
+      schema:
+        type: string
+        format: uuid
+      description: The `id` of one of the reference's `answers`.
+      required: true
+    patch:
+      summary: Correct an answer
+      tags:
+      - References
+      operationId: updateAnswer
+      security:
+      - bearerAuth:
+        - answers:write
+      - apiKeyHeader:
+        - answers:write
+      description: |
+        Corrects what a reference answered, as a recruiter can in Vitay: the text of a `text` answer (`value`), or the
+        comment written with any other answer (`comment`). A rating, a choice or a date stays what the reference gave,
+        and the scores don't change. The earlier text is not kept; the reference's activity in Vitay says which API key
+        changed an answer. Requires the `answers:write` scope.
+      parameters: []
+      responses:
+        '200':
+          description: The corrected answer
+          content:
+            application/json:
+              examples:
+                corrected:
+                  value:
+                    id: ae5f6a7b-8c9d-4eaf-8a1b-2c3d4e5f6a03
+                    question_id: 8c3d4e5f-6a7b-4c8d-8e9f-0a1b2c3d4e04
+                    question: Would you hire Grace again?
+                    group:
+                    category: functional
+                    type: text
+                    value: Yes, without any hesitation.
+                    scale:
+                    comment:
+              schema:
+                "$ref": "#/components/schemas/Answer"
+          headers:
+            Request-Id:
+              "$ref": "#/components/headers/RequestId"
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimitLimit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimitRemaining"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimitReset"
+        '400':
+          description: |-
+            The body is not valid
+
+            - `invalid_parameter`: Unknown field(s): surname. This takes: value, comment.
+            - `invalid_json`: The request body is not valid JSON. Send a JSON object with `Content-Type: application/json`.
+          x-problem-codes:
+          - invalid_parameter
+          - invalid_json
+          headers:
+            Request-Id:
+              "$ref": "#/components/headers/RequestId"
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimitLimit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimitRemaining"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimitReset"
+          content:
+            application/problem+json:
+              schema:
+                "$ref": "#/components/schemas/Problem"
+              examples:
+                invalid_parameter:
+                  summary: invalid_parameter
+                  value:
+                    type: https://help.vitay.io/developers/errors#invalid_parameter
+                    title: Bad Request
+                    status: 400
+                    code: invalid_parameter
+                    detail: 'Unknown field(s): surname. This takes: value, comment.'
+                    request_id: 9d4e5f6a-7b8c-4d9e-9f0a-1b2c3d4e5f01
+                    errors:
+                    - field: surname
+                      code: invalid
+                      message: 'Unknown field(s): surname. This takes: value, comment.'
+                invalid_json:
+                  summary: invalid_json
+                  value:
+                    type: https://help.vitay.io/developers/errors#invalid_json
+                    title: Bad Request
+                    status: 400
+                    code: invalid_json
+                    detail: 'The request body is not valid JSON. Send a JSON object
+                      with `Content-Type: application/json`.'
+                    request_id: 9d4e5f6a-7b8c-4d9e-9f0a-1b2c3d4e5f01
+        '401':
+          "$ref": "#/components/responses/Unauthorized"
+        '403':
+          "$ref": "#/components/responses/Forbidden"
+        '404':
+          description: |-
+            No such answer of this reference, or no such reference in this account
+
+            - `not_found`: No answer with that id in this account.
+          x-problem-codes:
+          - not_found
+          headers:
+            Request-Id:
+              "$ref": "#/components/headers/RequestId"
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimitLimit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimitRemaining"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimitReset"
+          content:
+            application/problem+json:
+              schema:
+                "$ref": "#/components/schemas/Problem"
+              examples:
+                not_found:
+                  summary: not_found
+                  value:
+                    type: https://help.vitay.io/developers/errors#not_found
+                    title: Not Found
+                    status: 404
+                    code: not_found
+                    detail: No answer with that id in this account.
+                    request_id: 9d4e5f6a-7b8c-4d9e-9f0a-1b2c3d4e5f01
+        '422':
+          description: |-
+            The field does not apply to this answer, or is not valid; nothing was changed
+
+            - `validation_failed`: Fix these fields and retry: value.
+          x-problem-codes:
+          - validation_failed
+          headers:
+            Request-Id:
+              "$ref": "#/components/headers/RequestId"
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimitLimit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimitRemaining"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimitReset"
+          content:
+            application/problem+json:
+              schema:
+                "$ref": "#/components/schemas/Problem"
+              examples:
+                validation_failed:
+                  summary: validation_failed
+                  value:
+                    type: https://help.vitay.io/developers/errors#validation_failed
+                    title: Unprocessable Content
+                    status: 422
+                    code: validation_failed
+                    detail: 'Fix these fields and retry: value.'
+                    request_id: 9d4e5f6a-7b8c-4d9e-9f0a-1b2c3d4e5f01
+                    errors:
+                    - field: value
+                      code: invalid
+                      message: value can only be changed on a text answer; this is
+                        a rating answer, whose comment is what can be corrected
+        '429':
+          "$ref": "#/components/responses/RateLimited"
+        '500':
+          "$ref": "#/components/responses/InternalError"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/AnswerUpdateInput"
+            examples:
+              text:
+                summary: Correct a text answer
+                value:
+                  value: Yes, without any hesitation.
+              comment:
+                summary: Correct the comment of a rating
+                value:
+                  comment: Always the first to help.
+        required: true
   "/v1/sandbox/reference_checks/{id}/simulate":
     parameters:
     - name: id
@@ -4661,8 +6206,10 @@ components:
             - reference_checks:write
             - references:read
             - references:write
+            - answers:write
             - reports:read
             - question_sets:read
+            - question_sets:write
             - recruiters:read
             - events:read
             - webhooks:manage
@@ -4906,6 +6453,26 @@ components:
           - string
           - 'null'
           description: Pass as `cursor` to get the next page. Null on the last page.
+    DeletedCandidate:
+      type: object
+      description: The candidate that was deleted.
+      required:
+      - object
+      - id
+      - deleted
+      properties:
+        object:
+          type: string
+          enum:
+          - candidate
+          description: Always `candidate`.
+        id:
+          type: string
+          format: uuid
+        deleted:
+          type: boolean
+          enum:
+          - true
     ReferenceCheck:
       type: object
       description: A request to a candidate for references, then to each reference
@@ -5490,6 +7057,7 @@ components:
       type: object
       description: One answer to one question.
       required:
+      - id
       - question_id
       - question
       - group
@@ -5499,6 +7067,11 @@ components:
       - scale
       - comment
       properties:
+        id:
+          type: string
+          description: 'Vitay''s id for the answer: `PATCH /v1/references/{reference_id}/answers/{id}`
+            corrects a reference''s answer.'
+          format: uuid
         question_id:
           type:
           - string
@@ -5759,6 +7332,24 @@ components:
           type: boolean
           enum:
           - true
+    AnswerUpdateInput:
+      type: object
+      description: What to correct. Send `value` for a text answer, `comment` for
+        any other.
+      required: []
+      properties:
+        value:
+          type: string
+          description: The corrected text of a `text` answer. Line breaks are kept.
+            Other answer types refuse it.
+          maxLength: 20000
+        comment:
+          type:
+          - string
+          - 'null'
+          description: The corrected comment of an answer that is not `text`; null
+            removes it.
+          maxLength: 5000
     Report:
       type: object
       description: What Vitay's PDF report shows, as data.
@@ -5977,6 +7568,8 @@ components:
       - category
       - type
       - language
+      - comment
+      - month_only
       - options
       - columns
       properties:
@@ -6021,10 +7614,23 @@ components:
           -
         language:
           type: string
+        comment:
+          type: string
+          description: 'Whether the form asks for a comment with the answer: not at
+            all, if the reference wants, or always.'
+          enum:
+          - none
+          - optional
+          - required
+        month_only:
+          type: boolean
+          description: A `date` or `date_range` answered with a month and year, without
+            a day.
         options:
           type: array
-          description: What can be picked or ranked, and the rows of a `matrix`. Empty
-            for the other types.
+          description: What can be picked or ranked, the rows of a `matrix`, and for
+            a `rating` the labels of the ends of its scale (`Poor/Great`). Empty for
+            the other types.
           items:
             type: string
         columns:
@@ -6043,6 +7649,250 @@ components:
                 type:
                 - integer
                 - 'null'
+    QuestionSetInput:
+      type: object
+      description: The question set to create.
+      required:
+      - title
+      properties:
+        title:
+          type: string
+          description: The set's name, as recruiters pick it in Vitay.
+          maxLength: 255
+        questions:
+          type: array
+          description: Its questions, in the form's order. They can also be added
+            one at a time.
+          items:
+            "$ref": "#/components/schemas/QuestionInput"
+          maxItems: 200
+    QuestionSetUpdateInput:
+      type: object
+      description: The set's new name. Its questions are changed one at a time.
+      required: []
+      properties:
+        title:
+          type: string
+          maxLength: 255
+    QuestionInput:
+      type: object
+      description: A question to add. `options` and `columns` depend on `type`.
+      required:
+      - question
+      - type
+      properties:
+        question:
+          type: string
+          description: The question, as plain text.
+          maxLength: 2000
+        type:
+          type: string
+          description: How the question is answered.
+          enum:
+          - options
+          - text
+          - rating
+          - radio
+          - checkbox
+          - matrix
+          - slider
+          - ranking
+          - date
+          - date_range
+        category:
+          type: string
+          description: 'The score its answers count toward. Default: `functional`.'
+          enum:
+          - technical
+          - behavioural
+          - functional
+        language:
+          type: string
+          description: 'The language the question is written in, for example `en`
+            or `fr-ca`. A reference written to in French is asked the set''s French
+            questions. Default: `en`.'
+        group:
+          type:
+          - string
+          - 'null'
+          description: The name of the group it is asked in. A group the account doesn't
+            have yet is made; null takes the question out of its group.
+          maxLength: 255
+        options:
+          type: array
+          description: Needed for `options`, `radio`, `checkbox` and `ranking` (2
+            or more choices) and `matrix` (its rows). For a `rating`, one entry may
+            name the ends of its scale, such as `Poor/Great`. Not for the other types.
+            Sent on a change, it replaces the whole list.
+          items:
+            type: string
+            maxLength: 255
+          maxItems: 50
+        columns:
+          type: array
+          description: 'Needed for a `matrix`: the scale each row is rated on, 2 to
+            5 columns, lowest first. Not for the other types. Sent on a change, it
+            replaces the whole list.'
+          items:
+            type: object
+            required:
+            - label
+            properties:
+              label:
+                type: string
+                maxLength: 63
+              rating:
+                type: integer
+                description: 'What the column is worth. Default: its place in the
+                  list, from 1.'
+                minimum: 1
+                maximum: 10
+        comment:
+          type: string
+          description: 'Whether the form asks for a comment with the answer. Default:
+            `none`, the only value a `text` question takes.'
+          enum:
+          - none
+          - optional
+          - required
+        month_only:
+          type: boolean
+          description: 'For a `date` or `date_range`: ask for a month and year, without
+            a day. Default: false.'
+        position:
+          type: integer
+          description: 'Where the question comes among those of its language: 1 is
+            first. Default: last. A number past the end means last.'
+          minimum: 1
+    QuestionUpdateInput:
+      type: object
+      description: The fields to change. A field left out stays as it is.
+      required: []
+      properties:
+        question:
+          type: string
+          description: The question, as plain text.
+          maxLength: 2000
+        type:
+          type: string
+          description: Changing it keeps the `options` and `columns` the new type
+            still takes; send the ones it needs and doesn't have.
+          enum:
+          - options
+          - text
+          - rating
+          - radio
+          - checkbox
+          - matrix
+          - slider
+          - ranking
+          - date
+          - date_range
+        category:
+          type: string
+          description: 'The score its answers count toward. Default: `functional`.'
+          enum:
+          - technical
+          - behavioural
+          - functional
+        language:
+          type: string
+          description: 'The language the question is written in, for example `en`
+            or `fr-ca`. A reference written to in French is asked the set''s French
+            questions. Default: `en`.'
+        group:
+          type:
+          - string
+          - 'null'
+          description: The name of the group it is asked in. A group the account doesn't
+            have yet is made; null takes the question out of its group.
+          maxLength: 255
+        options:
+          type: array
+          description: Needed for `options`, `radio`, `checkbox` and `ranking` (2
+            or more choices) and `matrix` (its rows). For a `rating`, one entry may
+            name the ends of its scale, such as `Poor/Great`. Not for the other types.
+            Sent on a change, it replaces the whole list.
+          items:
+            type: string
+            maxLength: 255
+          maxItems: 50
+        columns:
+          type: array
+          description: 'Needed for a `matrix`: the scale each row is rated on, 2 to
+            5 columns, lowest first. Not for the other types. Sent on a change, it
+            replaces the whole list.'
+          items:
+            type: object
+            required:
+            - label
+            properties:
+              label:
+                type: string
+                maxLength: 63
+              rating:
+                type: integer
+                description: 'What the column is worth. Default: its place in the
+                  list, from 1.'
+                minimum: 1
+                maximum: 10
+        comment:
+          type: string
+          description: 'Whether the form asks for a comment with the answer. Default:
+            `none`, the only value a `text` question takes.'
+          enum:
+          - none
+          - optional
+          - required
+        month_only:
+          type: boolean
+          description: 'For a `date` or `date_range`: ask for a month and year, without
+            a day. Default: false.'
+        position:
+          type: integer
+          description: 'Where the question comes among those of its language: 1 is
+            first. Default: last. A number past the end means last.'
+          minimum: 1
+    DeletedQuestionSet:
+      type: object
+      description: The question set that was deleted.
+      required:
+      - object
+      - id
+      - deleted
+      properties:
+        object:
+          type: string
+          enum:
+          - question_set
+          description: Always `question_set`.
+        id:
+          type: string
+          format: uuid
+        deleted:
+          type: boolean
+          enum:
+          - true
+    DeletedQuestion:
+      type: object
+      description: The question that was removed.
+      required:
+      - object
+      - id
+      - deleted
+      properties:
+        object:
+          type: string
+          enum:
+          - question
+          description: Always `question`.
+        id:
+          type: string
+          format: uuid
+        deleted:
+          type: boolean
+          enum:
+          - true
     Recruiter:
       type: object
       description: A user of the account.

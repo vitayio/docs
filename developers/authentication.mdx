@@ -61,13 +61,15 @@ Each operation in the API reference names the scope it needs. A key without it g
 | Scope | Allows | Full integration | Read only |
 |---|---|---|---|
 | `candidates:read` | Read candidates | Yes | Yes |
-| `candidates:write` | Create and update candidates | Yes | No |
+| `candidates:write` | Create, update and delete candidates | Yes | No |
 | `reference_checks:read` | Read reference checks | Yes | Yes |
 | `reference_checks:write` | Start, remind, cancel and simulate | Yes | No |
 | `references:read` | Read references and their answers | Yes | Yes |
 | `references:write` | Add, change, remove and remind references | Yes | No |
+| `answers:write` | Correct what a reference answered | Yes | No |
 | `reports:read` | Read reports as JSON or PDF | Yes | Yes |
 | `question_sets:read` | List question sets and read their questions | Yes | Yes |
+| `question_sets:write` | Create, change and delete question sets and their questions | Yes | No |
 | `recruiters:read` | List the account's users | Yes | Yes |
 
 `GET /v1/me` may also list `events:read` and `webhooks:manage`. No endpoint uses them yet.
