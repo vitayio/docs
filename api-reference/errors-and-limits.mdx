@@ -1,0 +1,52 @@
+---
+title: "Errors and rate limits"
+description: "The error format the API returns, the status codes to expect, and how rate limiting works."
+---
+
+## Error format
+
+A failed request returns a 4xx or 5xx status and a JSON body with an `errors` array:
+
+```json
+{
+  "errors": [
+    {
+      "status": 404,
+      "title": "Invalid Candidate",
+      "detail": "Candidate with id=9b2f6a1e-0d3c-4c53-8a64-5d9d0e4b7a10 not found"
+    }
+  ]
+}
+```
+
+Use `status` and `title` in code. `detail` is for people and can change.
+
+## Status codes
+
+| Status | Meaning |
+| --- | --- |
+| `400` | A required parameter is missing. |
+| `401` | The token is missing, altered, or expired. |
+| `403` | The user's role does not allow this action, or the sign-in credentials are wrong. |
+| `404` | The record does not exist, or the user cannot access it. |
+| `422` | The values failed validation. Each problem is its own entry in `errors`. |
+| `429` | Too many requests. |
+
+## Rate limits
+
+Sign-in, password reset, and the public reference endpoints are limited per client IP address. Sign-in is also limited per email address. Version 4 shares these limits with version 3, so alternating between the two does not give you more attempts.
+
+When you are limited, the response is `429` with a `Retry-After` header holding the number of seconds to wait:
+
+```json
+{
+  "errors": [
+    {
+      "title": "Too many requests",
+      "detail": "Too many requests from this client. Please wait a few minutes and try again."
+    }
+  ]
+}
+```
+
+Wait for the `Retry-After` period before retrying. Reuse your token instead of signing in on every request.
