@@ -7174,248 +7174,34 @@
                   "type": "object",
                   "properties": {
                     "data": {
-                      "type": "object",
-                      "properties": {
-                        "type": {
-                          "type": "string",
-                          "default": "Reference"
-                        },
-                        "id": {
-                          "type": "string"
-                        },
-                        "attributes": {
-                          "type": "object",
-                          "properties": {
-                            "email": {
-                              "type": "string",
-                              "description": "Referee e-mail"
-                            },
-                            "created_at": {
-                              "type": "string"
-                            },
-                            "first_name": {
-                              "type": "string"
-                            },
-                            "last_name": {
-                              "type": "string"
-                            },
-                            "phone": {
-                              "type": "string"
-                            },
-                            "country_code": {
-                              "type": "string"
-                            },
-                            "is_active": {
-                              "type": "string"
-                            },
-                            "is_active_hf": {
-                              "type": "string"
-                            },
-                            "relationship": {
-                              "type": "string"
-                            },
-                            "permission_share_clients": {
-                              "type": "string"
-                            },
-                            "contact_type": {
-                              "type": "string"
-                            },
-                            "permission_share_candidate": {
-                              "type": "string"
-                            },
-                            "language": {
-                              "type": "string",
-                              "default": "en"
-                            },
-                            "company_name": {
-                              "type": "string"
-                            },
-                            "is_pending": {
-                              "type": "string"
-                            },
-                            "filled": {
-                              "type": "string"
-                            },
-                            "filled_at": {
-                              "type": "string"
-                            },
-                            "requested_by_id": {
-                              "type": "string"
-                            },
-                            "requested_by": {
-                              "type": "string",
-                              "description": "Recruiter name"
-                            },
-                            "score": {
-                              "type": "string"
-                            },
-                            "reminder": {
-                              "type": "object",
-                              "properties": {
-                                "next_scheduled_at": {
-                                  "type": "string"
-                                },
-                                "latest_sent_at": {
-                                  "type": "string"
-                                },
-                                "count": {
-                                  "type": "number"
-                                },
-                                "count_exceeded": {
-                                  "type": "string"
-                                },
-                                "rate_exceeded": {
-                                  "type": "string"
-                                }
-                              },
-                              "additionalProperties": false,
-                              "required": [
-                                "next_scheduled_at",
-                                "latest_sent_at",
-                                "count",
-                                "count_exceeded",
-                                "rate_exceeded"
-                              ]
-                            }
-                          },
-                          "additionalProperties": false,
-                          "required": [
-                            "email",
-                            "created_at",
-                            "first_name",
-                            "last_name",
-                            "phone",
-                            "country_code",
-                            "is_active",
-                            "is_active_hf",
-                            "relationship",
-                            "permission_share_clients",
-                            "contact_type",
-                            "permission_share_candidate",
-                            "language",
-                            "company_name",
-                            "is_pending",
-                            "filled",
-                            "filled_at",
-                            "requested_by_id",
-                            "requested_by",
-                            "score",
-                            "reminder"
-                          ]
-                        },
-                        "relationships": {
-                          "type": "object",
-                          "properties": {
-                            "answer_set": {
-                              "type": "object",
-                              "properties": {
-                                "type": {
-                                  "type": "string",
-                                  "default": "Reference"
-                                },
-                                "id": {
-                                  "type": "string"
-                                }
-                              },
-                              "additionalProperties": false,
-                              "required": [
-                                "type",
-                                "id"
-                              ]
-                            },
-                            "question_set": {
-                              "type": "array",
-                              "items": {
-                                "type": "object",
-                                "properties": {
-                                  "type": {
-                                    "type": "string",
-                                    "default": "Reference"
-                                  },
-                                  "id": {
-                                    "type": "string"
-                                  }
-                                },
-                                "additionalProperties": false,
-                                "required": [
-                                  "type",
-                                  "id"
-                                ]
-                              }
-                            },
-                            "candidate": {
-                              "type": "object",
-                              "properties": {
-                                "type": {
-                                  "type": "string",
-                                  "default": "Reference"
-                                },
-                                "id": {
-                                  "type": "string"
-                                }
-                              },
-                              "additionalProperties": false,
-                              "required": [
-                                "type",
-                                "id"
-                              ]
-                            },
-                            "metadatum": {
-                              "type": "object",
-                              "properties": {
-                                "type": {
-                                  "type": "string",
-                                  "default": "Reference"
-                                },
-                                "id": {
-                                  "type": "string"
-                                }
-                              },
-                              "additionalProperties": false,
-                              "required": [
-                                "type",
-                                "id"
-                              ]
-                            }
-                          },
-                          "additionalProperties": false,
-                          "required": [
-                            "answer_set",
-                            "question_set",
-                            "candidate",
-                            "metadatum"
-                          ]
-                        }
-                      },
-                      "additionalProperties": false,
-                      "required": [
-                        "type",
-                        "id",
-                        "attributes",
-                        "relationships"
-                      ]
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Reference"
+                      }
+                    },
+                    "included": {
+                      "type": "array",
+                      "description": "Related records (question set, candidate, recruiter, firm, settings), each with `type`, `id`, `attributes`.",
+                      "items": {
+                        "type": "object"
+                      }
                     },
                     "pagination": {
                       "type": "object",
                       "properties": {
                         "current_page": {
-                          "type": "number",
-                          "description": "Current page"
+                          "type": "integer"
                         },
                         "total_pages": {
-                          "type": "number",
-                          "description": "Total page"
+                          "type": "integer"
                         },
                         "total_entries": {
-                          "type": "number",
-                          "description": "Total entries"
+                          "type": "integer"
                         },
                         "page_size": {
-                          "type": "number",
-                          "description": "Page size"
+                          "type": "integer"
                         }
                       },
-                      "additionalProperties": false,
                       "required": [
                         "current_page",
                         "total_pages",
@@ -7424,9 +7210,9 @@
                       ]
                     }
                   },
-                  "additionalProperties": false,
                   "required": [
-                    "data"
+                    "data",
+                    "pagination"
                   ]
                 }
               }
@@ -7442,6 +7228,8 @@
         "operationId": "post_v4_references",
         "summary": "Create reference",
         "requestBody": {
+          "required": true,
+          "description": "Creates the reference and, unless your firm reviews new references first, contacts them straight away. When the firm reviews references, the new one comes back with `is_pending` true and nothing is sent until a recruiter approves it. A duplicate email, phone or `internal_id` returns 422 when the firm blocks duplicate references; the existing reference's id is in `error_data.reference_id`.",
           "content": {
             "application/json": {
               "schema": {
@@ -7450,54 +7238,159 @@
                   "data": {
                     "type": "object",
                     "properties": {
-                      "type": {
-                        "type": "string",
-                        "default": "Reference"
-                      },
-                      "id": {
-                        "type": "string"
-                      },
                       "attributes": {
                         "type": "object",
                         "properties": {
-                          "internal_id": {
-                            "type": "string"
-                          },
-                          "email": {
-                            "type": "string"
-                          },
                           "first_name": {
-                            "type": "string"
+                            "type": "string",
+                            "maxLength": 63
                           },
                           "last_name": {
-                            "type": "string"
+                            "type": "string",
+                            "maxLength": 63
+                          },
+                          "email": {
+                            "type": "string",
+                            "description": "Email address. Send an email or a phone number; at least one is required.",
+                            "maxLength": 255
                           },
                           "phone": {
-                            "type": "string"
+                            "type": "string",
+                            "description": "Phone number. Send an email or a phone number; at least one is required.",
+                            "maxLength": 20
                           },
                           "country_code": {
+                            "type": "string",
+                            "description": "Phone country code, without the plus sign. Defaults to `1`.",
+                            "maxLength": 4
+                          },
+                          "work_phone": {
+                            "type": "string",
+                            "maxLength": 20
+                          },
+                          "work_phone_country_code": {
                             "type": "string"
+                          },
+                          "work_phone_extension": {
+                            "type": "string",
+                            "maxLength": 10
+                          },
+                          "company_name": {
+                            "type": "string"
+                          },
+                          "title": {
+                            "type": "string",
+                            "description": "Job title of the reference.",
+                            "maxLength": 63
+                          },
+                          "relationship": {
+                            "type": "string",
+                            "description": "Relationship code, or one of `Supervisor`, `Direct manager`, `Non-direct manager`, `Peer`, `HR`. Ignored when `reference_relationship_id` is set."
+                          },
+                          "reference_relationship_id": {
+                            "type": "string",
+                            "description": "Id of one of your firm's reference relationships.",
+                            "format": "uuid"
+                          },
+                          "candidate_position": {
+                            "type": "string",
+                            "description": "The position the candidate held."
+                          },
+                          "specialty": {
+                            "type": "string"
+                          },
+                          "start_date": {
+                            "type": "string",
+                            "description": "When the reference and candidate started working together.",
+                            "format": "date"
+                          },
+                          "end_date": {
+                            "type": "string",
+                            "description": "When they stopped working together.",
+                            "format": "date"
+                          },
+                          "language": {
+                            "type": "string",
+                            "description": "Language code, for example `en`. Defaults to `en`."
+                          },
+                          "internal_id": {
+                            "type": "string",
+                            "description": "Your own identifier. At most 20 characters.",
+                            "maxLength": 20
+                          },
+                          "notes": {
+                            "type": "string"
+                          },
+                          "status": {
+                            "type": "integer",
+                            "description": "0 process initiated, 1 contacted, 2 completed."
+                          },
+                          "contact_type": {
+                            "type": "string",
+                            "description": "Single-letter contact type. Defaults to `N`. `H` hiring, `C` candidate, `I` ID, `P` careers page.",
+                            "maxLength": 1
+                          },
+                          "lead_email": {
+                            "type": "string"
+                          },
+                          "is_active_hf": {
+                            "type": "boolean"
+                          },
+                          "is_reminders_enabled": {
+                            "type": "boolean",
+                            "description": "Whether reminders are sent to this reference."
+                          },
+                          "skip_phone_number_validation": {
+                            "type": "boolean",
+                            "description": "Accept a phone number that fails format validation."
+                          }
+                        }
+                      },
+                      "relationships": {
+                        "type": "object",
+                        "properties": {
+                          "candidate": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "description": "The candidate to add the reference to.",
+                                "format": "uuid"
+                              }
+                            },
+                            "required": [
+                              "id"
+                            ]
+                          },
+                          "question_set": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "description": "The question set the reference will answer.",
+                                "format": "uuid"
+                              }
+                            },
+                            "required": [
+                              "id"
+                            ]
                           }
                         },
-                        "additionalProperties": false,
                         "required": [
-                          "internal_id",
-                          "email",
-                          "first_name",
-                          "last_name",
-                          "phone",
-                          "country_code"
+                          "candidate",
+                          "question_set"
                         ]
                       }
                     },
-                    "additionalProperties": false,
                     "required": [
-                      "type",
-                      "id"
+                      "attributes",
+                      "relationships"
                     ]
                   }
                 },
-                "additionalProperties": false
+                "required": [
+                  "data"
+                ]
               }
             }
           }
@@ -7511,193 +7404,16 @@
                   "type": "object",
                   "properties": {
                     "data": {
-                      "type": "object",
-                      "properties": {
-                        "type": {
-                          "type": "string",
-                          "default": "Reference"
-                        },
-                        "id": {
-                          "type": "string"
-                        },
-                        "attributes": {
-                          "type": "object",
-                          "properties": {
-                            "email": {
-                              "type": "string",
-                              "description": "Referee e-mail"
-                            },
-                            "created_at": {
-                              "type": "string"
-                            },
-                            "first_name": {
-                              "type": "string"
-                            },
-                            "last_name": {
-                              "type": "string"
-                            },
-                            "phone": {
-                              "type": "string"
-                            },
-                            "country_code": {
-                              "type": "string"
-                            },
-                            "is_active": {
-                              "type": "string"
-                            },
-                            "is_active_hf": {
-                              "type": "string"
-                            },
-                            "relationship": {
-                              "type": "string"
-                            },
-                            "permission_share_clients": {
-                              "type": "string"
-                            },
-                            "contact_type": {
-                              "type": "string"
-                            },
-                            "permission_share_candidate": {
-                              "type": "string"
-                            },
-                            "language": {
-                              "type": "string",
-                              "default": "en"
-                            },
-                            "company_name": {
-                              "type": "string"
-                            },
-                            "is_pending": {
-                              "type": "string"
-                            },
-                            "filled": {
-                              "type": "string"
-                            },
-                            "filled_at": {
-                              "type": "string"
-                            },
-                            "requested_by_id": {
-                              "type": "string"
-                            },
-                            "requested_by": {
-                              "type": "string",
-                              "description": "Recruiter name"
-                            },
-                            "score": {
-                              "type": "string"
-                            },
-                            "reminder": {
-                              "type": "object",
-                              "properties": {
-                                "next_scheduled_at": {
-                                  "type": "string"
-                                },
-                                "latest_sent_at": {
-                                  "type": "string"
-                                },
-                                "count": {
-                                  "type": "number"
-                                },
-                                "count_exceeded": {
-                                  "type": "string"
-                                },
-                                "rate_exceeded": {
-                                  "type": "string"
-                                }
-                              },
-                              "additionalProperties": false,
-                              "required": [
-                                "next_scheduled_at",
-                                "latest_sent_at",
-                                "count",
-                                "count_exceeded",
-                                "rate_exceeded"
-                              ]
-                            }
-                          },
-                          "additionalProperties": false,
-                          "required": [
-                            "email",
-                            "created_at",
-                            "first_name",
-                            "last_name",
-                            "phone",
-                            "country_code",
-                            "is_active",
-                            "is_active_hf",
-                            "relationship",
-                            "permission_share_clients",
-                            "contact_type",
-                            "permission_share_candidate",
-                            "language",
-                            "company_name",
-                            "is_pending",
-                            "filled",
-                            "filled_at",
-                            "requested_by_id",
-                            "requested_by",
-                            "score",
-                            "reminder"
-                          ]
-                        },
-                        "relationships": {
-                          "type": "object",
-                          "properties": {
-                            "question_set": {
-                              "type": "array",
-                              "items": {
-                                "type": "object",
-                                "properties": {
-                                  "type": {
-                                    "type": "string",
-                                    "default": "Reference"
-                                  },
-                                  "id": {
-                                    "type": "string"
-                                  }
-                                },
-                                "additionalProperties": false,
-                                "required": [
-                                  "type",
-                                  "id"
-                                ]
-                              }
-                            },
-                            "candidate": {
-                              "type": "object",
-                              "properties": {
-                                "type": {
-                                  "type": "string",
-                                  "default": "Reference"
-                                },
-                                "id": {
-                                  "type": "string"
-                                }
-                              },
-                              "additionalProperties": false,
-                              "required": [
-                                "type",
-                                "id"
-                              ]
-                            }
-                          },
-                          "additionalProperties": false,
-                          "required": [
-                            "question_set",
-                            "candidate"
-                          ]
-                        }
-                      },
-                      "additionalProperties": false,
-                      "required": [
-                        "type",
-                        "id",
-                        "attributes",
-                        "relationships"
-                      ]
+                      "$ref": "#/components/schemas/Reference"
+                    },
+                    "included": {
+                      "type": "array",
+                      "description": "Related records (question set, candidate, recruiter, firm, settings), each with `type`, `id`, `attributes`.",
+                      "items": {
+                        "type": "object"
+                      }
                     }
                   },
-                  "additionalProperties": false,
                   "required": [
                     "data"
                   ]
@@ -7722,16 +7438,42 @@
             "in": "path",
             "required": true,
             "schema": {
-              "type": "number"
+              "type": "string",
+              "format": "uuid"
             }
           }
         ],
         "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Reference"
+                    },
+                    "included": {
+                      "type": "array",
+                      "description": "Related records (question set, candidate, recruiter, firm, settings), each with `type`, `id`, `attributes`.",
+                      "items": {
+                        "type": "object"
+                      }
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
           "404": {
-            "description": "Invalid Reference"
+            "description": "Invalid Reference. Also returned for a reference that belongs to another account."
           }
         },
-        "description": "Show specific reference"
+        "description": "Returns one reference, with its question set, candidate and recruiter in `included`."
       },
       "patch": {
         "tags": [
@@ -7759,145 +7501,16 @@
                   "type": "object",
                   "properties": {
                     "data": {
-                      "type": "object",
-                      "properties": {
-                        "type": {
-                          "type": "string",
-                          "default": "Reference"
-                        },
-                        "id": {
-                          "type": "string"
-                        },
-                        "attributes": {
-                          "type": "object",
-                          "properties": {
-                            "email": {
-                              "type": "string",
-                              "description": "Referee e-mail"
-                            },
-                            "created_at": {
-                              "type": "string"
-                            },
-                            "first_name": {
-                              "type": "string"
-                            },
-                            "last_name": {
-                              "type": "string"
-                            },
-                            "phone": {
-                              "type": "string"
-                            },
-                            "country_code": {
-                              "type": "string"
-                            },
-                            "is_active": {
-                              "type": "string"
-                            },
-                            "is_active_hf": {
-                              "type": "string"
-                            },
-                            "relationship": {
-                              "type": "string"
-                            },
-                            "permission_share_clients": {
-                              "type": "string"
-                            },
-                            "contact_type": {
-                              "type": "string"
-                            },
-                            "permission_share_candidate": {
-                              "type": "string"
-                            },
-                            "language": {
-                              "type": "string",
-                              "default": "en"
-                            },
-                            "company_name": {
-                              "type": "string"
-                            },
-                            "is_pending": {
-                              "type": "string"
-                            },
-                            "filled": {
-                              "type": "string"
-                            },
-                            "filled_at": {
-                              "type": "string"
-                            },
-                            "requested_by_id": {
-                              "type": "string"
-                            },
-                            "requested_by": {
-                              "type": "string",
-                              "description": "Recruiter name"
-                            },
-                            "score": {
-                              "type": "string"
-                            },
-                            "reminder": {
-                              "type": "object",
-                              "properties": {
-                                "next_scheduled_at": {
-                                  "type": "string"
-                                },
-                                "latest_sent_at": {
-                                  "type": "string"
-                                },
-                                "count": {
-                                  "type": "number"
-                                },
-                                "count_exceeded": {
-                                  "type": "string"
-                                },
-                                "rate_exceeded": {
-                                  "type": "string"
-                                }
-                              },
-                              "additionalProperties": false,
-                              "required": [
-                                "next_scheduled_at",
-                                "latest_sent_at",
-                                "count",
-                                "count_exceeded",
-                                "rate_exceeded"
-                              ]
-                            }
-                          },
-                          "additionalProperties": false,
-                          "required": [
-                            "email",
-                            "created_at",
-                            "first_name",
-                            "last_name",
-                            "phone",
-                            "country_code",
-                            "is_active",
-                            "is_active_hf",
-                            "relationship",
-                            "permission_share_clients",
-                            "contact_type",
-                            "permission_share_candidate",
-                            "language",
-                            "company_name",
-                            "is_pending",
-                            "filled",
-                            "filled_at",
-                            "requested_by_id",
-                            "requested_by",
-                            "score",
-                            "reminder"
-                          ]
-                        }
-                      },
-                      "additionalProperties": false,
-                      "required": [
-                        "type",
-                        "id",
-                        "attributes"
-                      ]
+                      "$ref": "#/components/schemas/Reference"
+                    },
+                    "included": {
+                      "type": "array",
+                      "description": "Related records (question set, candidate, recruiter, firm, settings), each with `type`, `id`, `attributes`.",
+                      "items": {
+                        "type": "object"
+                      }
                     }
                   },
-                  "additionalProperties": false,
                   "required": [
                     "data"
                   ]
@@ -8858,6 +8471,419 @@
         "type": "http",
         "scheme": "bearer",
         "description": "The token returned by POST /v4/oauth/login."
+      }
+    },
+    "schemas": {
+      "Reference": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "The record class, `RecruiterReference` for references added through the API."
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "attributes": {
+            "type": "object",
+            "properties": {
+              "first_name": {
+                "type": "string",
+                "nullable": true
+              },
+              "last_name": {
+                "type": "string",
+                "nullable": true
+              },
+              "email": {
+                "type": "string",
+                "nullable": true
+              },
+              "phone": {
+                "type": "string",
+                "nullable": true
+              },
+              "country_code": {
+                "type": "string",
+                "description": "Phone country code, without the plus sign.",
+                "nullable": true
+              },
+              "work_phone": {
+                "type": "string",
+                "nullable": true
+              },
+              "work_phone_country_code": {
+                "type": "string",
+                "nullable": true
+              },
+              "work_phone_extension": {
+                "type": "string",
+                "nullable": true
+              },
+              "company_name": {
+                "type": "string",
+                "nullable": true
+              },
+              "title": {
+                "type": "string",
+                "description": "Job title of the reference.",
+                "nullable": true
+              },
+              "relationship": {
+                "type": "string",
+                "description": "Relationship code, for example `P` peer, `D` direct manager, `N` non-direct manager, `H` HR.",
+                "nullable": true
+              },
+              "reference_relationship_id": {
+                "type": "string",
+                "description": "One of your firm's reference relationships.",
+                "format": "uuid",
+                "nullable": true
+              },
+              "candidate_position": {
+                "type": "string",
+                "nullable": true
+              },
+              "specialty": {
+                "type": "string",
+                "nullable": true
+              },
+              "start_date": {
+                "type": "string",
+                "format": "date",
+                "nullable": true
+              },
+              "end_date": {
+                "type": "string",
+                "format": "date",
+                "nullable": true
+              },
+              "language": {
+                "type": "string",
+                "description": "Language code, for example `en`."
+              },
+              "internal_id": {
+                "type": "string",
+                "description": "Your own identifier.",
+                "nullable": true
+              },
+              "notes": {
+                "type": "string",
+                "nullable": true
+              },
+              "status": {
+                "type": "integer",
+                "nullable": true,
+                "description": "0 process initiated, 1 contacted, 2 completed."
+              },
+              "contact_type": {
+                "type": "string",
+                "description": "Single-letter contact type."
+              },
+              "lead_email": {
+                "type": "string",
+                "nullable": true
+              },
+              "is_active": {
+                "type": "boolean"
+              },
+              "is_active_hf": {
+                "type": "boolean"
+              },
+              "is_pending": {
+                "type": "boolean",
+                "description": "True while the reference waits for a recruiter to approve it. Only when the firm reviews references."
+              },
+              "is_reminders_enabled": {
+                "type": "boolean"
+              },
+              "is_lead": {
+                "type": "boolean",
+                "description": "True when the contact type is a lead type rather than a standard reference."
+              },
+              "permission_share_clients": {
+                "type": "boolean"
+              },
+              "permission_share_candidate": {
+                "type": "boolean"
+              },
+              "unsubscribed_from_sms": {
+                "type": "boolean"
+              },
+              "has_same_ip": {
+                "type": "boolean",
+                "description": "True when the reference answered from the same IP address as the candidate."
+              },
+              "filled": {
+                "type": "boolean",
+                "description": "True once the reference has answered or declined."
+              },
+              "declined": {
+                "type": "boolean"
+              },
+              "unresponsive": {
+                "type": "boolean"
+              },
+              "filled_at": {
+                "type": "string",
+                "description": "Only present once the reference is filled.",
+                "format": "date-time"
+              },
+              "score": {
+                "type": "number",
+                "description": "Only present once the reference is filled."
+              },
+              "requested_by_id": {
+                "type": "string",
+                "description": "Recruiter id of the user who requested the reference.",
+                "format": "uuid",
+                "nullable": true
+              },
+              "requested_by": {
+                "type": "string",
+                "description": "Name of the recruiter who requested the reference. Only on recruiter-requested references."
+              },
+              "recruiter_email": {
+                "type": "string",
+                "nullable": true
+              },
+              "signature_url": {
+                "type": "string",
+                "nullable": true
+              },
+              "created_at": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "updated_at": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "reference_email_validity": {
+                "type": "object",
+                "properties": {
+                  "is_valid": {
+                    "type": "boolean"
+                  },
+                  "is_invalid": {
+                    "type": "boolean"
+                  }
+                },
+                "description": "Only present when the email has been checked."
+              },
+              "reference_phone_number_validity": {
+                "type": "object",
+                "description": "Only present when the phone number has been checked."
+              },
+              "reference_edits": {
+                "type": "object",
+                "description": "Only present on filled references where the reference changed their own details."
+              },
+              "reminder": {
+                "type": "object",
+                "properties": {
+                  "next_scheduled_at": {
+                    "type": "string",
+                    "description": "Absent when no reminder is scheduled.",
+                    "format": "date-time"
+                  },
+                  "latest_sent_at": {
+                    "type": "string",
+                    "description": "Absent when no reminder has been sent.",
+                    "format": "date-time"
+                  },
+                  "count": {
+                    "type": "integer",
+                    "description": "Reminders sent so far."
+                  },
+                  "count_exceeded": {
+                    "type": "boolean",
+                    "description": "True when no more reminders can be sent."
+                  },
+                  "rate_exceeded": {
+                    "type": "boolean",
+                    "description": "True when the last reminder was too recent to send another."
+                  }
+                },
+                "required": [
+                  "count",
+                  "count_exceeded",
+                  "rate_exceeded"
+                ]
+              }
+            },
+            "required": [
+              "first_name",
+              "last_name",
+              "email",
+              "phone",
+              "country_code",
+              "language",
+              "contact_type",
+              "is_active",
+              "is_active_hf",
+              "is_pending",
+              "is_lead",
+              "filled",
+              "declined",
+              "unresponsive",
+              "created_at",
+              "updated_at",
+              "reminder"
+            ]
+          },
+          "relationships": {
+            "type": "object",
+            "properties": {
+              "question_set": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string"
+                  },
+                  "id": {
+                    "type": "string",
+                    "format": "uuid"
+                  }
+                },
+                "required": [
+                  "type",
+                  "id"
+                ]
+              },
+              "candidate": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string"
+                  },
+                  "id": {
+                    "type": "string",
+                    "format": "uuid"
+                  }
+                },
+                "required": [
+                  "type",
+                  "id"
+                ]
+              },
+              "settings": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string"
+                  },
+                  "id": {
+                    "type": "string",
+                    "format": "uuid"
+                  }
+                },
+                "required": [
+                  "type",
+                  "id"
+                ],
+                "description": "The firm's settings."
+              },
+              "metadatum": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string"
+                  },
+                  "id": {
+                    "type": "string",
+                    "format": "uuid"
+                  }
+                },
+                "required": [
+                  "type",
+                  "id"
+                ],
+                "description": "Only when metadata exists."
+              },
+              "decline": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string"
+                  },
+                  "id": {
+                    "type": "string",
+                    "format": "uuid"
+                  }
+                },
+                "required": [
+                  "type",
+                  "id"
+                ],
+                "description": "Only when the reference declined."
+              },
+              "answer_set": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string"
+                  },
+                  "id": {
+                    "type": "string",
+                    "format": "uuid"
+                  }
+                },
+                "required": [
+                  "type",
+                  "id"
+                ],
+                "description": "Only once the reference is filled."
+              },
+              "reminders": {
+                "type": "array",
+                "description": "Only while the reference is not filled.",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "id"
+                  ]
+                }
+              },
+              "pages": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "id"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "required": [
+          "type",
+          "id",
+          "attributes",
+          "relationships"
+        ]
       }
     }
   }
