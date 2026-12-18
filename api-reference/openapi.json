@@ -522,7 +522,56 @@
             }
           }
         },
-        "description": "Update an answer"
+        "description": "Update an answer",
+        "requestBody": {
+          "required": true,
+          "description": "Send only the fields you want to change.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "data": {
+                    "type": "object",
+                    "properties": {
+                      "attributes": {
+                        "type": "object",
+                        "properties": {
+                          "value": {
+                            "type": "string",
+                            "description": "The answer."
+                          },
+                          "comment": {
+                            "type": "string",
+                            "description": "Comment attached to the answer."
+                          },
+                          "category": {
+                            "type": "string",
+                            "description": "Single-letter question category: `T` technical, `B` behavioural, `F` functional."
+                          },
+                          "order": {
+                            "type": "integer",
+                            "description": "Position of the answer in the set."
+                          },
+                          "scale": {
+                            "type": "integer",
+                            "description": "Scale the answer was given on, for rating questions."
+                          }
+                        }
+                      }
+                    },
+                    "required": [
+                      "attributes"
+                    ]
+                  }
+                },
+                "required": [
+                  "data"
+                ]
+              }
+            }
+          }
+        }
       }
     },
     "/v4/candidates": {
@@ -784,6 +833,7 @@
         "operationId": "post_v4_candidates",
         "summary": "Create a candidate",
         "requestBody": {
+          "required": true,
           "content": {
             "application/json": {
               "schema": {
@@ -795,58 +845,110 @@
                       "attributes": {
                         "type": "object",
                         "properties": {
-                          "internal_id": {
-                            "type": "string",
-                            "description": "General-purpose Internal ID"
-                          },
-                          "notes": {
-                            "type": "string"
-                          },
                           "first_name": {
                             "type": "string",
-                            "description": "First name of the candidate"
+                            "description": "First name.",
+                            "maxLength": 64
                           },
                           "last_name": {
                             "type": "string",
-                            "description": "Last name name of the candidate"
+                            "description": "Last name.",
+                            "maxLength": 64
+                          },
+                          "preferred_name": {
+                            "type": "string",
+                            "description": "Name the candidate goes by, if different from the first name."
                           },
                           "email": {
                             "type": "string",
-                            "description": "Email of the candidate"
+                            "description": "Email address. Required unless your firm has turned off \"candidate email required\" in its settings; it is on by default.",
+                            "maxLength": 64
                           },
                           "country_code": {
-                            "type": "string"
+                            "type": "string",
+                            "description": "Phone country code, without the plus sign. Defaults to `1`.",
+                            "maxLength": 4
                           },
                           "phone": {
-                            "type": "string"
+                            "type": "string",
+                            "description": "Phone number.",
+                            "maxLength": 20
+                          },
+                          "internal_id": {
+                            "type": "string",
+                            "description": "Your own identifier for the candidate. Generated when left blank.",
+                            "maxLength": 64
+                          },
+                          "secondary_id": {
+                            "type": "string",
+                            "description": "A second identifier for your own use.",
+                            "maxLength": 64
+                          },
+                          "notes": {
+                            "type": "string",
+                            "description": "Free-text notes."
+                          },
+                          "job_id": {
+                            "type": "string",
+                            "description": "Id of one of your firm's jobs. Ignored when `job_title` is sent.",
+                            "format": "uuid"
+                          },
+                          "job_title": {
+                            "type": "string",
+                            "description": "Job title. The job with this label in your firm is used, or created if it does not exist. Takes precedence over `job_id`."
+                          },
+                          "placement_date": {
+                            "type": "string",
+                            "description": "Date the candidate was or will be placed.",
+                            "format": "date"
+                          },
+                          "status": {
+                            "type": "integer",
+                            "description": "Hiring status: 0 process, 1 waitlisted, 2 scheduled, 3 rejected, 4 interviewed, 5 completed, 6 submitted, 7 accepted, 8 unresponsive."
+                          },
+                          "is_reminders_enabled": {
+                            "type": "boolean",
+                            "description": "Whether reminders are sent for this candidate."
+                          },
+                          "granted_permission": {
+                            "type": "boolean",
+                            "description": "Whether the candidate has granted permission to contact their references."
                           },
                           "added_by_id": {
                             "type": "string",
-                            "description": "Recruiter id of the (primary) assigned user. Defaults to the caller."
+                            "description": "Recruiter id of the (primary) assigned user. Defaults to the caller.",
+                            "format": "uuid"
                           },
                           "additional_assignee_ids": {
                             "type": "array",
                             "items": {
-                              "type": "string"
+                              "type": "string",
+                              "format": "uuid"
                             },
                             "description": "Recruiter ids of the additional assigned users. Replaces the current list; omit to leave it unchanged. Adding requires the account setting \"multiple assigned users\" to be on."
                           },
-                          "score": {
-                            "type": "number"
+                          "report_recipient_emails": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "Email addresses that receive the candidate's reports."
                           }
                         },
-                        "additionalProperties": false,
                         "required": [
                           "first_name",
-                          "last_name",
-                          "score"
+                          "last_name"
                         ]
                       }
                     },
-                    "additionalProperties": false
+                    "required": [
+                      "attributes"
+                    ]
                   }
                 },
-                "additionalProperties": false
+                "required": [
+                  "data"
+                ]
               }
             }
           }
@@ -1473,7 +1575,125 @@
             }
           }
         },
-        "description": "Update a candidate"
+        "description": "Update a candidate",
+        "requestBody": {
+          "required": true,
+          "description": "Send only the fields you want to change.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "data": {
+                    "type": "object",
+                    "properties": {
+                      "attributes": {
+                        "type": "object",
+                        "properties": {
+                          "first_name": {
+                            "type": "string",
+                            "description": "First name.",
+                            "maxLength": 64
+                          },
+                          "last_name": {
+                            "type": "string",
+                            "description": "Last name.",
+                            "maxLength": 64
+                          },
+                          "preferred_name": {
+                            "type": "string",
+                            "description": "Name the candidate goes by, if different from the first name."
+                          },
+                          "email": {
+                            "type": "string",
+                            "description": "Email address. Required unless your firm has turned off \"candidate email required\" in its settings; it is on by default.",
+                            "maxLength": 64
+                          },
+                          "country_code": {
+                            "type": "string",
+                            "description": "Phone country code, without the plus sign. Defaults to `1`.",
+                            "maxLength": 4
+                          },
+                          "phone": {
+                            "type": "string",
+                            "description": "Phone number.",
+                            "maxLength": 20
+                          },
+                          "internal_id": {
+                            "type": "string",
+                            "description": "Your own identifier for the candidate. Generated when left blank.",
+                            "maxLength": 64
+                          },
+                          "secondary_id": {
+                            "type": "string",
+                            "description": "A second identifier for your own use.",
+                            "maxLength": 64
+                          },
+                          "notes": {
+                            "type": "string",
+                            "description": "Free-text notes."
+                          },
+                          "job_id": {
+                            "type": "string",
+                            "description": "Id of one of your firm's jobs. Ignored when `job_title` is sent.",
+                            "format": "uuid"
+                          },
+                          "job_title": {
+                            "type": "string",
+                            "description": "Job title. The job with this label in your firm is used, or created if it does not exist. Takes precedence over `job_id`."
+                          },
+                          "placement_date": {
+                            "type": "string",
+                            "description": "Date the candidate was or will be placed.",
+                            "format": "date"
+                          },
+                          "status": {
+                            "type": "integer",
+                            "description": "Hiring status: 0 process, 1 waitlisted, 2 scheduled, 3 rejected, 4 interviewed, 5 completed, 6 submitted, 7 accepted, 8 unresponsive."
+                          },
+                          "is_reminders_enabled": {
+                            "type": "boolean",
+                            "description": "Whether reminders are sent for this candidate."
+                          },
+                          "granted_permission": {
+                            "type": "boolean",
+                            "description": "Whether the candidate has granted permission to contact their references."
+                          },
+                          "added_by_id": {
+                            "type": "string",
+                            "description": "Recruiter id of the (primary) assigned user. Defaults to the caller.",
+                            "format": "uuid"
+                          },
+                          "additional_assignee_ids": {
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "format": "uuid"
+                            },
+                            "description": "Recruiter ids of the additional assigned users. Replaces the current list; omit to leave it unchanged. Adding requires the account setting \"multiple assigned users\" to be on."
+                          },
+                          "report_recipient_emails": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "Email addresses that receive the candidate's reports."
+                          }
+                        }
+                      }
+                    },
+                    "required": [
+                      "attributes"
+                    ]
+                  }
+                },
+                "required": [
+                  "data"
+                ]
+              }
+            }
+          }
+        }
       },
       "delete": {
         "tags": [
@@ -2593,7 +2813,65 @@
             }
           }
         },
-        "description": "Create a metadataum"
+        "description": "Create a metadataum",
+        "requestBody": {
+          "required": true,
+          "description": "Creating metadata twice for the same record returns the existing one. An unknown `identifiable` returns 404.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "data": {
+                    "type": "object",
+                    "properties": {
+                      "attributes": {
+                        "type": "object",
+                        "properties": {
+                          "identifiable": {
+                            "type": "string",
+                            "description": "Id of the candidate, reference, recruiter or employer the metadata describes.",
+                            "format": "uuid"
+                          },
+                          "browser": {
+                            "type": "string"
+                          },
+                          "browser_version": {
+                            "type": "string"
+                          },
+                          "device": {
+                            "type": "string"
+                          },
+                          "ip_address": {
+                            "type": "string"
+                          },
+                          "os": {
+                            "type": "string"
+                          },
+                          "os_version": {
+                            "type": "string"
+                          },
+                          "user_agent": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "identifiable"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "attributes"
+                    ]
+                  }
+                },
+                "required": [
+                  "data"
+                ]
+              }
+            }
+          }
+        }
       }
     },
     "/v4/oauth/login": {
@@ -4340,7 +4618,69 @@
             }
           }
         },
-        "description": "Create question set"
+        "description": "Create question set",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "data": {
+                    "type": "object",
+                    "properties": {
+                      "attributes": {
+                        "type": "object",
+                        "properties": {
+                          "hiring_firm_id": {
+                            "type": "string",
+                            "description": "The firm the set belongs to. Must be a firm you have access to.",
+                            "format": "uuid"
+                          },
+                          "template": {
+                            "type": "string",
+                            "description": "Id of a question set template. The new set is a copy of the template, questions included, and the other attributes you send except `hiring_firm_id` are ignored. A private or unknown template returns 404.",
+                            "format": "uuid"
+                          },
+                          "title": {
+                            "type": "string",
+                            "description": "Name of the question set.",
+                            "maxLength": 255
+                          },
+                          "language": {
+                            "type": "string",
+                            "description": "Language code, for example `en`."
+                          },
+                          "identifiable_type": {
+                            "type": "string",
+                            "description": "What the set is used for. Defaults to `Reference`."
+                          },
+                          "is_editable": {
+                            "type": "boolean",
+                            "description": "Set to false to lock the set."
+                          },
+                          "is_default": {
+                            "type": "boolean",
+                            "description": "Whether this is the default set."
+                          }
+                        },
+                        "required": [
+                          "hiring_firm_id"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "attributes"
+                    ]
+                  }
+                },
+                "required": [
+                  "data"
+                ]
+              }
+            }
+          }
+        }
       }
     },
     "/v4/question_sets/{id}": {
@@ -4576,7 +4916,87 @@
             }
           }
         },
-        "description": "Update a question set"
+        "description": "Update a question set",
+        "requestBody": {
+          "required": true,
+          "description": "A locked set (`is_editable` false) returns 422. `hiring_firm_id` cannot be changed.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "data": {
+                    "type": "object",
+                    "properties": {
+                      "attributes": {
+                        "type": "object",
+                        "properties": {
+                          "title": {
+                            "type": "string",
+                            "description": "Name of the question set.",
+                            "maxLength": 255
+                          },
+                          "language": {
+                            "type": "string",
+                            "description": "Language code, for example `en`."
+                          },
+                          "identifiable_type": {
+                            "type": "string",
+                            "description": "What the set is used for. Defaults to `Reference`."
+                          },
+                          "is_editable": {
+                            "type": "boolean",
+                            "description": "Set to false to lock the set."
+                          },
+                          "is_default": {
+                            "type": "boolean",
+                            "description": "Whether this is the default set."
+                          }
+                        }
+                      },
+                      "relationships": {
+                        "type": "object",
+                        "properties": {
+                          "questions": {
+                            "type": "array",
+                            "description": "The set's questions with their new positions. Only questions already in this set.",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "format": "uuid"
+                                },
+                                "order": {
+                                  "type": "integer"
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "order"
+                              ]
+                            }
+                          }
+                        },
+                        "required": [
+                          "questions"
+                        ],
+                        "description": "Required and must not be empty. Send `questions` with the new positions, or an empty list to leave the order as it is."
+                      }
+                    },
+                    "required": [
+                      "attributes",
+                      "relationships"
+                    ]
+                  }
+                },
+                "required": [
+                  "data"
+                ]
+              }
+            }
+          }
+        }
       },
       "delete": {
         "tags": [
@@ -4969,7 +5389,158 @@
             }
           }
         },
-        "description": "Create a question"
+        "description": "Create a question",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "data": {
+                    "type": "object",
+                    "properties": {
+                      "attributes": {
+                        "type": "object",
+                        "properties": {
+                          "questionable_type": {
+                            "type": "string",
+                            "description": "What the question is added to.",
+                            "enum": [
+                              "QuestionSet",
+                              "QuestionSetTemplate"
+                            ]
+                          },
+                          "questionable_id": {
+                            "type": "string",
+                            "description": "Id of the question set or template.",
+                            "format": "uuid"
+                          },
+                          "type": {
+                            "type": "string",
+                            "description": "Question type: `O` options, `T` text, `R` rating, `D` radio, `C` checkbox, `M` matrix, `S` slider, `K` ranking, `A` date, `E` date range.",
+                            "enum": [
+                              "O",
+                              "T",
+                              "R",
+                              "D",
+                              "C",
+                              "M",
+                              "S",
+                              "K",
+                              "A",
+                              "E"
+                            ]
+                          },
+                          "value": {
+                            "type": "string",
+                            "description": "The question text."
+                          },
+                          "category": {
+                            "type": "string",
+                            "description": "`T` technical, `B` behavioural, `F` functional. Defaults to `F`.",
+                            "enum": [
+                              "T",
+                              "B",
+                              "F"
+                            ]
+                          },
+                          "order": {
+                            "type": "integer",
+                            "description": "Position of the question in its set."
+                          },
+                          "language": {
+                            "type": "string",
+                            "description": "Language code, for example `en`."
+                          },
+                          "commentable": {
+                            "type": "boolean",
+                            "description": "Whether the reference can add a comment to their answer."
+                          },
+                          "is_comment_required": {
+                            "type": "boolean",
+                            "description": "Whether the comment is mandatory."
+                          },
+                          "month_only": {
+                            "type": "boolean",
+                            "description": "For date questions, ask for the month and year only."
+                          },
+                          "options": {
+                            "type": "array",
+                            "description": "Answer choices. Used by the options, radio, checkbox, ranking, matrix and rating types.",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "value": {
+                                  "type": "string",
+                                  "description": "The choice text."
+                                },
+                                "warning": {
+                                  "type": "string",
+                                  "description": "Warning shown to the recruiter when this choice is picked."
+                                },
+                                "order": {
+                                  "type": "integer"
+                                }
+                              }
+                            }
+                          },
+                          "columns": {
+                            "type": "array",
+                            "description": "Scale columns. Matrix questions only, at most 5.",
+                            "maxItems": 5,
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "value": {
+                                  "type": "string",
+                                  "description": "Column label.",
+                                  "maxLength": 63
+                                },
+                                "weight": {
+                                  "type": "integer",
+                                  "description": "Position on the scale."
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "required": [
+                          "questionable_type",
+                          "questionable_id",
+                          "type"
+                        ]
+                      },
+                      "relationships": {
+                        "type": "object",
+                        "properties": {
+                          "question_group": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "format": "uuid"
+                              }
+                            },
+                            "description": "Optional. The group the question belongs to."
+                          }
+                        },
+                        "description": "Must contain at least one key, so an empty object is rejected with 400. Put the question in a group with `question_group.id`, or send `{\"question_group\": {}}` for no group."
+                      }
+                    },
+                    "required": [
+                      "attributes",
+                      "relationships"
+                    ]
+                  }
+                },
+                "required": [
+                  "data"
+                ]
+              }
+            }
+          }
+        }
       }
     },
     "/v4/questions/{id}": {
@@ -5221,7 +5792,150 @@
             }
           }
         },
-        "description": "Update a question"
+        "description": "Update a question",
+        "requestBody": {
+          "required": true,
+          "description": "A question in a locked question set returns 422. This replaces the question's `options` and `columns` with what you send, so a request without them removes them. Send the full list every time.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "data": {
+                    "type": "object",
+                    "properties": {
+                      "attributes": {
+                        "type": "object",
+                        "properties": {
+                          "type": {
+                            "type": "string",
+                            "description": "Question type: `O` options, `T` text, `R` rating, `D` radio, `C` checkbox, `M` matrix, `S` slider, `K` ranking, `A` date, `E` date range.",
+                            "enum": [
+                              "O",
+                              "T",
+                              "R",
+                              "D",
+                              "C",
+                              "M",
+                              "S",
+                              "K",
+                              "A",
+                              "E"
+                            ]
+                          },
+                          "value": {
+                            "type": "string",
+                            "description": "The question text."
+                          },
+                          "category": {
+                            "type": "string",
+                            "description": "`T` technical, `B` behavioural, `F` functional. Defaults to `F`.",
+                            "enum": [
+                              "T",
+                              "B",
+                              "F"
+                            ]
+                          },
+                          "order": {
+                            "type": "integer",
+                            "description": "Position of the question in its set."
+                          },
+                          "language": {
+                            "type": "string",
+                            "description": "Language code, for example `en`."
+                          },
+                          "commentable": {
+                            "type": "boolean",
+                            "description": "Whether the reference can add a comment to their answer."
+                          },
+                          "is_comment_required": {
+                            "type": "boolean",
+                            "description": "Whether the comment is mandatory."
+                          },
+                          "month_only": {
+                            "type": "boolean",
+                            "description": "For date questions, ask for the month and year only."
+                          },
+                          "options": {
+                            "type": "array",
+                            "description": "Answer choices. Used by the options, radio, checkbox, ranking, matrix and rating types.",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "value": {
+                                  "type": "string",
+                                  "description": "The choice text."
+                                },
+                                "warning": {
+                                  "type": "string",
+                                  "description": "Warning shown to the recruiter when this choice is picked."
+                                },
+                                "order": {
+                                  "type": "integer"
+                                }
+                              }
+                            }
+                          },
+                          "columns": {
+                            "type": "array",
+                            "description": "Scale columns. Matrix questions only, at most 5.",
+                            "maxItems": 5,
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "value": {
+                                  "type": "string",
+                                  "description": "Column label.",
+                                  "maxLength": 63
+                                },
+                                "weight": {
+                                  "type": "integer",
+                                  "description": "Position on the scale."
+                                }
+                              }
+                            }
+                          },
+                          "questionable_type": {
+                            "type": "string",
+                            "description": "Ignored on update; a question stays in its set."
+                          },
+                          "questionable_id": {
+                            "type": "string",
+                            "description": "Ignored on update; a question stays in its set.",
+                            "format": "uuid"
+                          }
+                        }
+                      },
+                      "relationships": {
+                        "type": "object",
+                        "properties": {
+                          "question_group": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "format": "uuid"
+                              }
+                            },
+                            "description": "Optional. The group the question belongs to."
+                          }
+                        },
+                        "description": "Must contain at least one key, so an empty object is rejected with 400. Put the question in a group with `question_group.id`, or send `{\"question_group\": {}}` for no group. A question that is updated without `question_group.id` is removed from its group."
+                      }
+                    },
+                    "required": [
+                      "attributes",
+                      "relationships"
+                    ]
+                  }
+                },
+                "required": [
+                  "data"
+                ]
+              }
+            }
+          }
+        }
       },
       "delete": {
         "tags": [
@@ -5847,7 +6561,57 @@
             }
           }
         },
-        "description": "Update a recruiter"
+        "description": "Update a recruiter",
+        "requestBody": {
+          "required": true,
+          "description": "A root user of the parent account cannot be demoted or deactivated here and returns 403.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "data": {
+                    "type": "object",
+                    "properties": {
+                      "attributes": {
+                        "type": "object",
+                        "properties": {
+                          "is_active": {
+                            "type": "boolean",
+                            "description": "Activate or deactivate the user."
+                          },
+                          "is_active_hf": {
+                            "type": "boolean",
+                            "description": "Activate or deactivate the user in this firm."
+                          },
+                          "is_root": {
+                            "type": "boolean",
+                            "description": "True makes the user an admin; false or absent demotes an admin to recruiter."
+                          },
+                          "is_default": {
+                            "type": "boolean",
+                            "description": "Whether this is the firm's default recruiter."
+                          },
+                          "access_role_id": {
+                            "type": "string",
+                            "description": "Change the user's role. A role change is its own request: when this is sent with a different role, the other fields are ignored.",
+                            "format": "uuid"
+                          }
+                        }
+                      }
+                    },
+                    "required": [
+                      "attributes"
+                    ]
+                  }
+                },
+                "required": [
+                  "data"
+                ]
+              }
+            }
+          }
+        }
       },
       "delete": {
         "tags": [
@@ -7142,7 +7906,154 @@
             }
           }
         },
-        "description": "Update a reference"
+        "description": "Update a reference",
+        "requestBody": {
+          "required": true,
+          "description": "Send only the fields you want to change. The question set must be one you can reach. If the request leaves out `email` or `phone`, or changes one, the reference's scheduled reminders are turned off, so send both with their current values when you edit other fields.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "data": {
+                    "type": "object",
+                    "properties": {
+                      "attributes": {
+                        "type": "object",
+                        "properties": {
+                          "first_name": {
+                            "type": "string",
+                            "maxLength": 63
+                          },
+                          "last_name": {
+                            "type": "string",
+                            "maxLength": 63
+                          },
+                          "email": {
+                            "type": "string",
+                            "maxLength": 255
+                          },
+                          "phone": {
+                            "type": "string",
+                            "maxLength": 20
+                          },
+                          "country_code": {
+                            "type": "string",
+                            "description": "Phone country code, without the plus sign.",
+                            "maxLength": 4
+                          },
+                          "work_phone": {
+                            "type": "string",
+                            "maxLength": 20
+                          },
+                          "work_phone_country_code": {
+                            "type": "string"
+                          },
+                          "work_phone_extension": {
+                            "type": "string",
+                            "maxLength": 10
+                          },
+                          "company_name": {
+                            "type": "string"
+                          },
+                          "title": {
+                            "type": "string",
+                            "description": "Job title of the reference.",
+                            "maxLength": 63
+                          },
+                          "relationship": {
+                            "type": "string",
+                            "description": "Relationship code, kept for older integrations.",
+                            "maxLength": 8
+                          },
+                          "reference_relationship_id": {
+                            "type": "string",
+                            "description": "Id of one of your firm's reference relationships.",
+                            "format": "uuid"
+                          },
+                          "candidate_position": {
+                            "type": "string",
+                            "description": "The position the candidate held."
+                          },
+                          "specialty": {
+                            "type": "string"
+                          },
+                          "start_date": {
+                            "type": "string",
+                            "description": "When the reference and candidate started working together.",
+                            "format": "date"
+                          },
+                          "end_date": {
+                            "type": "string",
+                            "description": "When they stopped working together.",
+                            "format": "date"
+                          },
+                          "language": {
+                            "type": "string",
+                            "description": "Language code, for example `en`."
+                          },
+                          "internal_id": {
+                            "type": "string",
+                            "description": "Your own identifier.",
+                            "maxLength": 20
+                          },
+                          "notes": {
+                            "type": "string"
+                          },
+                          "status": {
+                            "type": "integer",
+                            "description": "0 process initiated, 1 contacted, 2 completed."
+                          },
+                          "contact_type": {
+                            "type": "string",
+                            "description": "Single-letter contact type.",
+                            "maxLength": 1
+                          },
+                          "lead_email": {
+                            "type": "string"
+                          },
+                          "is_active_hf": {
+                            "type": "boolean"
+                          },
+                          "is_reminders_enabled": {
+                            "type": "boolean",
+                            "description": "Whether reminders are sent to this reference."
+                          },
+                          "skip_phone_number_validation": {
+                            "type": "boolean",
+                            "description": "Accept a phone number that fails format validation."
+                          }
+                        }
+                      },
+                      "relationships": {
+                        "type": "object",
+                        "properties": {
+                          "question_set": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "description": "Move the reference to this question set.",
+                                "format": "uuid"
+                              }
+                            }
+                          }
+                        },
+                        "description": "Optional."
+                      }
+                    },
+                    "required": [
+                      "attributes"
+                    ]
+                  }
+                },
+                "required": [
+                  "data"
+                ]
+              }
+            }
+          }
+        }
       },
       "delete": {
         "tags": [
