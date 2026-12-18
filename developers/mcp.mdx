@@ -1,0 +1,143 @@
+---
+title: "Connect an AI tool (MCP)"
+description: "Connect Claude Code, Cursor or Claude to Vitay's MCP server with an API key, so it can start reference checks and read results for you."
+---
+
+Vitay's MCP server lets an AI tool work with your account: find a candidate, start a reference check, see where it stands, read the report. MCP (Model Context Protocol) is the standard these tools use to connect to other services.
+
+<Note>
+  You need an [API key](/developers/authentication). Start with a sandbox key, so that nothing the tool does reaches a real person.
+</Note>
+
+## Server address
+
+Use the address for the region in your key. The server takes the same keys as the API, in an `Authorization: Bearer` header.
+
+| Key contains | MCP server |
+|---|---|
+| `_us_` | `https://api.vitay.io/mcp` |
+| `_ca_` | `https://api.vitay.ca/mcp` |
+| `_uk_` | `https://api.vitay.co.uk/mcp` |
+
+The examples below use the United States address.
+
+## Connect your tool
+
+<Tabs>
+  <Tab title="Claude Code">
+    Put your key in `VITAY_API_KEY`, then run:
+
+    ```bash
+    claude mcp add --transport http vitay https://api.vitay.io/mcp \
+      --header "Authorization: Bearer $VITAY_API_KEY"
+    ```
+
+    To share the server with your team without sharing the key, add a `.mcp.json` file to your project instead. Each person sets their own `VITAY_API_KEY`.
+
+    ```json
+    {
+      "mcpServers": {
+        "vitay": {
+          "type": "http",
+          "url": "https://api.vitay.io/mcp",
+          "headers": {
+            "Authorization": "Bearer ${VITAY_API_KEY}"
+          }
+        }
+      }
+    }
+    ```
+
+    Type `/mcp` in Claude Code to check that `vitay` is connected.
+  </Tab>
+  <Tab title="Cursor">
+    Add the server to `~/.cursor/mcp.json`, or to `.cursor/mcp.json` in a project:
+
+    ```json
+    {
+      "mcpServers": {
+        "vitay": {
+          "url": "https://api.vitay.io/mcp",
+          "headers": {
+            "Authorization": "Bearer ${env:VITAY_API_KEY}"
+          }
+        }
+      }
+    }
+    ```
+
+    Open the MCP section of Cursor's settings to check that `vitay` is connected.
+  </Tab>
+  <Tab title="Claude">
+    In Claude, add a custom connector from the **Connectors** settings. On a Team or Enterprise plan, an owner adds it for the organization.
+
+    1. Enter `https://api.vitay.io/mcp` as the server URL.
+    2. Under **Request headers**, add a header named `authorization` with the value `Bearer ` followed by your key.
+
+    Never put the key in the URL. On Team and Enterprise plans, everyone who uses the connector shares this one key and acts as its recruiter in Vitay, so consider a **Read only** key.
+  </Tab>
+</Tabs>
+
+## Try it
+
+With a sandbox key, ask:
+
+> Use Vitay to start a reference check for Grace Hopper, grace@example.com, with external id ats-123. Simulate the candidate and the references, then summarize the report.
+
+## Tools
+
+The tool only sees what its key allows. A **Read only** key doesn't list the tools that change something.
+
+| Tool | What it does | Scope |
+|---|---|---|
+| `get_account` | Shows the account, region and scopes of the key | Any |
+| `find_candidates` | Lists candidates, or finds one by email | `candidates:read` |
+| `get_candidate_by_external_id` | Finds a candidate by your own id for them | `candidates:read` |
+| `list_reference_checks` | Lists checks | `reference_checks:read` |
+| `get_reference_check` | Shows one check and its progress | `reference_checks:read` |
+| `get_report` | Reads the scores and answers | `reports:read` |
+| `list_question_sets` | Lists the question sets a check can use | `question_sets:read` |
+| `list_recruiters` | Lists the account's users | `recruiters:read` |
+| `start_reference_check` | Asks a candidate for references | `reference_checks:write` |
+| `remind_candidate` | Reminds a candidate who hasn't answered | `reference_checks:write` |
+| `cancel_reference_check` | Cancels a check | `reference_checks:write` |
+| `simulate_reference_check` | Plays the candidate or a reference (sandbox keys only) | `reference_checks:write` |
+
+The tools follow the same rules as the API: the same [rate limits](/developers/requests#rate-limits), the same [errors](/developers/errors), and one open check per candidate.
+
+## Before you use a live key
+
+<Warning>
+  With a live key, `start_reference_check` and `remind_candidate` contact real people straight away, and a message can't be taken back. Keep your AI tool's approval prompts on for them.
+</Warning>
+
+- Give the tool its own key, so you can revoke it without stopping your integration. Choose **Read only** if it only needs to read.
+- Answers in a report are written by people outside your company. A reference could write text that looks like an instruction to the AI. Be careful with tools that act on a report without asking you.
+- Candidates' and references' details go to the AI tool you connect. Check that your company allows that tool for personal data.
+
+## This server or the documentation server
+
+The **Copy MCP server URL** and **Connect to Cursor** options in the menu next to each page title connect a different server. That one searches these help articles, needs no key, and can't see your account. The two work well together when you build an integration.
+
+## Troubleshooting
+
+<AccordionGroup>
+  <Accordion title="The tool says 401 or can't connect">
+    The key and the address may be from different regions, or the header may be missing `Bearer `. See [invalid_api_key](/developers/errors#invalid_api_key) for the other causes.
+  </Accordion>
+  <Accordion title="start_reference_check isn't listed">
+    The key is **Read only**. Create one with **Full integration**.
+  </Accordion>
+  <Accordion title="simulate_reference_check isn't listed">
+    The key is a live key. Simulation only works with a sandbox key.
+  </Accordion>
+</AccordionGroup>
+
+## Related articles
+
+<CardGroup cols={2}>
+  <Card title="Authentication, keys and regions" icon="key" href="/developers/authentication" />
+  <Card title="Quickstart" icon="bolt" href="/developers/quickstart" />
+</CardGroup>
+
+{/* source: api app/services/public_api/mcp/catalog.rb; api app/controllers/api/platform/mcp_controller.rb. Claude connector request headers: claude.com/docs/connectors */}

@@ -1,0 +1,52 @@
+---
+title: "Build with Vitay"
+description: "Use the Vitay API or MCP server to start reference checks from your ATS, HR system or AI agent, follow them, and read the results."
+---
+
+The Vitay API starts reference checks, follows them, and returns the results as data or as a PDF. Vitay does the contacting: it emails or texts the candidate for their references, then asks each reference your question set.
+
+<Note>
+  The API is off until Vitay turns it on for your account. Write to [hello@vitay.io](mailto:hello@vitay.io) to ask for it.
+</Note>
+
+<CardGroup cols={2}>
+  <Card title="Quickstart" icon="bolt" href="/developers/quickstart">
+    Run a whole reference check on a sandbox key. Nobody is contacted.
+  </Card>
+  <Card title="Authentication" icon="key" href="/developers/authentication">
+    Create a key, pick its access, and find your base URL.
+  </Card>
+  <Card title="Reference check lifecycle" icon="diagram-project" href="/developers/reference-checks">
+    The statuses a check goes through and how to follow them.
+  </Card>
+  <Card title="Retries, lists and limits" icon="rotate" href="/developers/requests">
+    Retry safely, page through lists, poll for changes, stay under the limits.
+  </Card>
+  <Card title="Errors" icon="triangle-exclamation" href="/developers/errors">
+    Every error code, what it means, and what to do.
+  </Card>
+  <Card title="MCP server" icon="robot" href="/developers/mcp">
+    Connect Claude Code, Cursor or Claude to Vitay.
+  </Card>
+</CardGroup>
+
+## What you work with
+
+| Object | What it is |
+|---|---|
+| Candidate | The person being checked. You address it by your own id (`external_id`) or by Vitay's. |
+| Reference check | One request to a candidate for references. A candidate has one open check at a time. |
+| Reference | A person the candidate named, with where they stand and what they answered. |
+| Report | The scores and answers of a check, or of all of a candidate's checks, as JSON or PDF. |
+| Question set | The questions references are asked. You manage these in Vitay or through the API. |
+
+## For AI agents and code generators
+
+- The OpenAPI 3.1 document is at `https://api.vitay.io/v1/openapi.json`. It needs no key, and it lists every operation with its scopes, errors and examples.
+- Every page here is available as Markdown: add `.md` to its address, or use the menu next to the page title.
+
+## Versioning
+
+`/v1` only changes in ways that keep working clients working: new endpoints, new optional fields, and new fields in answers. Ignore fields you don't know, because new ones are added over time.
+
+{/* source: api openapi/v1.yaml (info.description, served at GET /v1/openapi.json); api app/controllers/api/platform/*; api app/models/setting.rb is_public_api_enabled */}

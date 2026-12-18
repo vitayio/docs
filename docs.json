@@ -12,130 +12,167 @@
     "dark": "/images/logo-circle-green-small.webp"
   },
   "navigation": {
-    "pages": [
-      "index",
-      "changelog",
+    "tabs": [
       {
-        "group": "Getting Started",
-        "icon": "rocket",
+        "tab": "Help center",
         "pages": [
-          "getting-started/overview",
-          "getting-started/logging-in",
-          "getting-started/roles-explained",
-          "getting-started/mfa-and-login-options",
-          "getting-started/your-profile",
-          "getting-started/switch-firms"
+          "index",
+          "changelog",
+          {
+            "group": "Getting Started",
+            "icon": "rocket",
+            "pages": [
+              "getting-started/overview",
+              "getting-started/logging-in",
+              "getting-started/roles-explained",
+              "getting-started/mfa-and-login-options",
+              "getting-started/your-profile",
+              "getting-started/switch-firms"
+            ]
+          },
+          {
+            "group": "Candidates & Reference Requests",
+            "icon": "address-card",
+            "pages": [
+              "candidates-reference-requests/overview",
+              "candidates-reference-requests/add-a-candidate",
+              "candidates-reference-requests/send-a-reference-request",
+              "candidates-reference-requests/candidate-questions",
+              "candidates-reference-requests/candidate-documents",
+              "candidates-reference-requests/reminders-and-cadence",
+              "candidates-reference-requests/search-past-references",
+              "candidates-reference-requests/manage-in-flight-requests",
+              "candidates-reference-requests/bulk-candidate-actions",
+              "candidates-reference-requests/add-a-reference-manually",
+              "candidates-reference-requests/read-a-completed-reference",
+              "candidates-reference-requests/reference-not-received",
+              "candidates-reference-requests/email-and-text-delivery",
+              "candidates-reference-requests/candidate-statuses-and-comments",
+              "candidates-reference-requests/share-reports",
+              "candidates-reference-requests/ip-conflicts-and-reference-edits",
+              "candidates-reference-requests/recycle-bin",
+              "candidates-reference-requests/pre-screening",
+              "candidates-reference-requests/background-screening"
+            ]
+          },
+          {
+            "group": "Account & Configuration",
+            "icon": "gear",
+            "pages": [
+              "account-configuration/find-and-change-settings",
+              "account-configuration/manage-users",
+              "account-configuration/roles-and-permissions",
+              "account-configuration/firm-configuration",
+              "account-configuration/reference-request-settings",
+              "account-configuration/reference-settings",
+              "account-configuration/email-sender-settings",
+              "account-configuration/notification-settings",
+              "account-configuration/question-sets-and-templates",
+              "account-configuration/relationships-and-jobs",
+              "account-configuration/email-text-and-page-templates",
+              "account-configuration/report-settings",
+              "account-configuration/signatures",
+              "account-configuration/branding-white-label",
+              "account-configuration/plugins",
+              "account-configuration/billing-and-usage",
+              "account-configuration/change-history"
+            ]
+          },
+          {
+            "group": "Integrations",
+            "icon": "plug",
+            "pages": [
+              "integrations/overview",
+              "integrations/bullhorn",
+              "integrations/erecruit",
+              "integrations/jobadder",
+              "integrations/greenhouse",
+              "integrations/jobdiva",
+              "integrations/targetrecruit",
+              "integrations/webhooks"
+            ]
+          },
+          {
+            "group": "Feedback",
+            "icon": "comment-dots",
+            "pages": [
+              "feedback/post-hire-feedback",
+              "feedback/candidate-feedback"
+            ]
+          },
+          {
+            "group": "Reports & Lead Generation",
+            "icon": "chart-line",
+            "pages": [
+              "reports-lead-generation/download-reports",
+              "reports-lead-generation/overview-dashboard",
+              "reports-lead-generation/activities-log",
+              "reports-lead-generation/bulk-candidate-upload",
+              "reports-lead-generation/lead-generation"
+            ]
+          },
+          {
+            "group": "Security & IT",
+            "icon": "shield-halved",
+            "pages": [
+              "security-it/sso-saml",
+              "security-it/scim-provisioning",
+              "security-it/browser-support",
+              "security-it/cookies-and-consent",
+              "security-it/data-and-privacy",
+              "security-it/data-retention",
+              "security-it/support-mode"
+            ]
+          },
+          {
+            "group": "Help for candidates & references",
+            "icon": "circle-question",
+            "pages": [
+              "reference-providers/start-here",
+              "reference-providers/upload-documents",
+              "reference-providers/add-another-reference",
+              "reference-providers/change-reference-email",
+              "reference-providers/edit-my-answers",
+              "reference-providers/unknown-reference-request",
+              "reference-providers/reference-not-receiving-email",
+              "reference-providers/link-not-working",
+              "reference-providers/trouble-submitting",
+              "reference-providers/date-fields",
+              "reference-providers/copy-of-my-responses"
+            ]
+          }
         ]
       },
       {
-        "group": "Candidates & Reference Requests",
-        "icon": "address-card",
-        "pages": [
-          "candidates-reference-requests/overview",
-          "candidates-reference-requests/add-a-candidate",
-          "candidates-reference-requests/send-a-reference-request",
-          "candidates-reference-requests/candidate-questions",
-          "candidates-reference-requests/candidate-documents",
-          "candidates-reference-requests/reminders-and-cadence",
-          "candidates-reference-requests/search-past-references",
-          "candidates-reference-requests/manage-in-flight-requests",
-          "candidates-reference-requests/bulk-candidate-actions",
-          "candidates-reference-requests/add-a-reference-manually",
-          "candidates-reference-requests/read-a-completed-reference",
-          "candidates-reference-requests/reference-not-received",
-          "candidates-reference-requests/email-and-text-delivery",
-          "candidates-reference-requests/candidate-statuses-and-comments",
-          "candidates-reference-requests/share-reports",
-          "candidates-reference-requests/ip-conflicts-and-reference-edits",
-          "candidates-reference-requests/recycle-bin",
-          "candidates-reference-requests/pre-screening",
-          "candidates-reference-requests/background-screening"
-        ]
-      },
-      {
-        "group": "Account & Configuration",
-        "icon": "gear",
-        "pages": [
-          "account-configuration/find-and-change-settings",
-          "account-configuration/manage-users",
-          "account-configuration/roles-and-permissions",
-          "account-configuration/firm-configuration",
-          "account-configuration/reference-request-settings",
-          "account-configuration/reference-settings",
-          "account-configuration/email-sender-settings",
-          "account-configuration/notification-settings",
-          "account-configuration/question-sets-and-templates",
-          "account-configuration/relationships-and-jobs",
-          "account-configuration/email-text-and-page-templates",
-          "account-configuration/report-settings",
-          "account-configuration/signatures",
-          "account-configuration/branding-white-label",
-          "account-configuration/plugins",
-          "account-configuration/billing-and-usage",
-          "account-configuration/change-history"
-        ]
-      },
-      {
-        "group": "Integrations",
-        "icon": "plug",
-        "pages": [
-          "integrations/overview",
-          "integrations/bullhorn",
-          "integrations/erecruit",
-          "integrations/jobadder",
-          "integrations/greenhouse",
-          "integrations/jobdiva",
-          "integrations/targetrecruit",
-          "integrations/webhooks"
-        ]
-      },
-      {
-        "group": "Feedback",
-        "icon": "comment-dots",
-        "pages": [
-          "feedback/post-hire-feedback",
-          "feedback/candidate-feedback"
-        ]
-      },
-      {
-        "group": "Reports & Lead Generation",
-        "icon": "chart-line",
-        "pages": [
-          "reports-lead-generation/download-reports",
-          "reports-lead-generation/overview-dashboard",
-          "reports-lead-generation/activities-log",
-          "reports-lead-generation/bulk-candidate-upload",
-          "reports-lead-generation/lead-generation"
-        ]
-      },
-      {
-        "group": "Security & IT",
-        "icon": "shield-halved",
-        "pages": [
-          "security-it/sso-saml",
-          "security-it/scim-provisioning",
-          "security-it/browser-support",
-          "security-it/cookies-and-consent",
-          "security-it/data-and-privacy",
-          "security-it/data-retention",
-          "security-it/support-mode"
-        ]
-      },
-      {
-        "group": "Help for candidates & references",
-        "icon": "circle-question",
-        "pages": [
-          "reference-providers/start-here",
-          "reference-providers/upload-documents",
-          "reference-providers/add-another-reference",
-          "reference-providers/change-reference-email",
-          "reference-providers/edit-my-answers",
-          "reference-providers/unknown-reference-request",
-          "reference-providers/reference-not-receiving-email",
-          "reference-providers/link-not-working",
-          "reference-providers/trouble-submitting",
-          "reference-providers/date-fields",
-          "reference-providers/copy-of-my-responses"
+        "tab": "Developers",
+        "groups": [
+          {
+            "group": "Get started",
+            "icon": "rocket",
+            "pages": [
+              "developers/overview",
+              "developers/quickstart",
+              "developers/authentication"
+            ]
+          },
+          {
+            "group": "Guides",
+            "icon": "book-open",
+            "pages": [
+              "developers/reference-checks",
+              "developers/requests",
+              "developers/errors",
+              "developers/mcp"
+            ]
+          },
+          {
+            "group": "API reference",
+            "icon": "code",
+            "openapi": {
+              "source": "openapi/v1.yaml",
+              "directory": "developers/api"
+            }
+          }
         ]
       }
     ]
@@ -157,8 +194,24 @@
       "copy",
       "view",
       "chatgpt",
-      "claude"
+      "claude",
+      "mcp",
+      "cursor",
+      "vscode"
     ]
   },
-  "description": "Knowledge base for the Vitay platform, which focuses on simplifying the hiring process and reference checks."
+  "description": "Knowledge base for the Vitay platform, which focuses on simplifying the hiring process and reference checks.",
+  "api": {
+    "playground": {
+      "display": "simple"
+    },
+    "examples": {
+      "languages": [
+        "curl",
+        "javascript",
+        "python",
+        "ruby"
+      ]
+    }
+  }
 }
