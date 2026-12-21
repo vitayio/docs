@@ -1,0 +1,50 @@
+---
+title: "Authentication"
+description: "Sign in with a Vitay user's email and password to get a bearer token, then send it with every request."
+---
+
+Every endpoint except the sign-in and password reset endpoints and the public reference pages needs a bearer token. The token belongs to the Vitay user who signed in, so requests act with that user's role and firm access.
+
+<Note>Use a dedicated Vitay user for your integration, with only the role it needs.</Note>
+
+<Steps>
+  <Step title="Sign in">
+    Send the user's email and password to `POST /v1/oauth/login`.
+
+    ```bash
+    curl -X POST https://api.vitay.io/api/customer/v1/oauth/login \
+      -H "Content-Type: application/json" \
+      -H "Accept: application/json" \
+      -d '{"email": "integration@example.com", "password": "your-password"}'
+    ```
+  </Step>
+  <Step title="Read the token">
+    The token is at `data.attributes.token` in the response.
+  </Step>
+  <Step title="Send it with each request">
+    ```bash
+    curl https://api.vitay.io/api/customer/v1/candidates \
+      -H "Accept: application/json" \
+      -H "Authorization: Bearer YOUR_TOKEN"
+    ```
+  </Step>
+</Steps>
+
+## Token lifetime
+
+A token is valid for 24 hours. The customer API has no refresh endpoint, so sign in again when a request returns `401`.
+
+## Reset a password
+
+Password reset uses `POST /v1/oauth/reset` to request a reset, `GET /v1/oauth/reset` to check a reset key, and `PATCH /v1/oauth/reset` to set the new password.
+
+## Troubleshooting
+
+<AccordionGroup>
+  <Accordion title="Sign-in returns 403">
+    The email or password is wrong. Repeated failures are counted against the account.
+  </Accordion>
+  <Accordion title="A request returns 401">
+    The token is missing, altered, or expired. Sign in again.
+  </Accordion>
+</AccordionGroup>

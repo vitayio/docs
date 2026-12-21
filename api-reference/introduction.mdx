@@ -1,0 +1,52 @@
+---
+title: "Vitay API"
+description: "Base URLs, versioning, and request format for version 1 of the Vitay customer API."
+---
+
+The Vitay API lets you manage candidates, reference requests, references, question sets, and your firm's users from your own systems. This is version 1 of the customer API.
+
+## Base URLs
+
+| Environment | URL |
+| --- | --- |
+| Production | `https://api.vitay.io/api/customer/v1` |
+| Sandbox | `https://staging.api.vitay.io/api/customer/v1` |
+
+Try your integration against the sandbox first. Sandbox accounts and data are separate from production.
+
+## Request format
+
+Send and receive JSON. Set both headers on every request:
+
+```text
+Content-Type: application/json
+Accept: application/json
+```
+
+Request and response bodies follow the JSON:API layout. Resource fields sit under `data.attributes`:
+
+```json
+{
+  "data": {
+    "type": "Candidate",
+    "id": "9b2f6a1e-0d3c-4c53-8a64-5d9d0e4b7a10",
+    "attributes": {
+      "first_name": "Ada",
+      "last_name": "Lovelace"
+    }
+  }
+}
+```
+
+## Pagination
+
+List endpoints take `page[page]` and `page[page_size]` query parameters.
+
+## Versions
+
+The version is the last segment of the base URL, for example `/api/customer/v1`. The customer API has its own version numbers, separate from the older `/api/v1`, `/api/v2` and `/api/v3` paths, so an integration built on those keeps working unchanged. Move to `/api/customer/v1` when you are ready.
+
+<CardGroup cols={2}>
+  <Card title="Authentication" href="/api-reference/authentication" />
+  <Card title="Errors and rate limits" href="/api-reference/errors-and-limits" />
+</CardGroup>
