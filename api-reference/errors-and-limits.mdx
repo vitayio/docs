@@ -34,7 +34,7 @@ Use `status` and `title` in code. `detail` is for people and can change.
 
 ## Rate limits
 
-Sign-in, password reset, and the public reference endpoints are limited per client IP address. Sign-in is also limited per email address. Version 4 shares these limits with version 3, so alternating between the two does not give you more attempts.
+Sign-in, password reset, and the public reference endpoints are limited per client IP address. Sign-in is also limited per email address. The customer API shares these limits with `/api/v3`, so alternating between the two does not give you more attempts.
 
 When you are limited, the response is `429` with a `Retry-After` header holding the number of seconds to wait:
 

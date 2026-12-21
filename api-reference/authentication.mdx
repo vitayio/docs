@@ -9,10 +9,10 @@ Every endpoint except the sign-in and password reset endpoints and the public re
 
 <Steps>
   <Step title="Sign in">
-    Send the user's email and password to `POST /v4/oauth/login`.
+    Send the user's email and password to `POST /v1/oauth/login`.
 
     ```bash
-    curl -X POST https://api.vitay.io/api/v4/oauth/login \
+    curl -X POST https://api.vitay.io/api/customer/v1/oauth/login \
       -H "Content-Type: application/json" \
       -H "Accept: application/json" \
       -d '{"email": "integration@example.com", "password": "your-password"}'
@@ -23,7 +23,7 @@ Every endpoint except the sign-in and password reset endpoints and the public re
   </Step>
   <Step title="Send it with each request">
     ```bash
-    curl https://api.vitay.io/api/v4/candidates \
+    curl https://api.vitay.io/api/customer/v1/candidates \
       -H "Accept: application/json" \
       -H "Authorization: Bearer YOUR_TOKEN"
     ```
@@ -32,11 +32,11 @@ Every endpoint except the sign-in and password reset endpoints and the public re
 
 ## Token lifetime
 
-A token is valid for 24 hours. Version 4 has no refresh endpoint, so sign in again when a request returns `401`.
+A token is valid for 24 hours. The customer API has no refresh endpoint, so sign in again when a request returns `401`.
 
 ## Reset a password
 
-Password reset uses `POST /v4/oauth/reset` to request a reset, `GET /v4/oauth/reset` to check a reset key, and `PATCH /v4/oauth/reset` to set the new password.
+Password reset uses `POST /v1/oauth/reset` to request a reset, `GET /v1/oauth/reset` to check a reset key, and `PATCH /v1/oauth/reset` to set the new password.
 
 ## Troubleshooting
 

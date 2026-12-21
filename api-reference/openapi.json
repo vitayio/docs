@@ -2,16 +2,16 @@
   "openapi": "3.0.3",
   "info": {
     "title": "Vitay API",
-    "version": "4.0",
-    "description": "The Vitay customer API, version 4."
+    "version": "1.0",
+    "description": "The Vitay customer API, version 1."
   },
   "servers": [
     {
-      "url": "https://api.vitay.io/api",
+      "url": "https://api.vitay.io/api/customer",
       "description": "Production"
     },
     {
-      "url": "https://staging.api.vitay.io/api",
+      "url": "https://staging.api.vitay.io/api/customer",
       "description": "Sandbox"
     }
   ],
@@ -22,12 +22,12 @@
   ],
   "tags": [],
   "paths": {
-    "/v4/activities": {
+    "/v1/activities": {
       "get": {
         "tags": [
           "activities"
         ],
-        "operationId": "get_v4_activities",
+        "operationId": "get_v1_activities",
         "summary": "Index all activities",
         "parameters": [
           {
@@ -229,12 +229,12 @@
         "description": "Index all activities"
       }
     },
-    "/v4/answers/{id}": {
+    "/v1/answers/{id}": {
       "get": {
         "tags": [
           "answers"
         ],
-        "operationId": "get_v4_answers_id",
+        "operationId": "get_v1_answers_id",
         "summary": "Show specific answer",
         "parameters": [
           {
@@ -394,7 +394,7 @@
         "tags": [
           "answers"
         ],
-        "operationId": "patch_v4_answers_id",
+        "operationId": "patch_v1_answers_id",
         "summary": "Update an answer",
         "parameters": [
           {
@@ -574,12 +574,12 @@
         }
       }
     },
-    "/v4/candidates": {
+    "/v1/candidates": {
       "get": {
         "tags": [
           "candidates"
         ],
-        "operationId": "get_v4_candidates",
+        "operationId": "get_v1_candidates",
         "summary": "Index all candidates",
         "parameters": [
           {
@@ -830,7 +830,7 @@
         "tags": [
           "candidates"
         ],
-        "operationId": "post_v4_candidates",
+        "operationId": "post_v1_candidates",
         "summary": "Create a candidate",
         "requestBody": {
           "required": true,
@@ -1150,12 +1150,12 @@
         "description": "Create a candidate"
       }
     },
-    "/v4/candidates/{id}": {
+    "/v1/candidates/{id}": {
       "get": {
         "tags": [
           "candidates"
         ],
-        "operationId": "get_v4_candidates_id",
+        "operationId": "get_v1_candidates_id",
         "summary": "Show specific candidate",
         "parameters": [
           {
@@ -1368,7 +1368,7 @@
         "tags": [
           "candidates"
         ],
-        "operationId": "patch_v4_candidates_id",
+        "operationId": "patch_v1_candidates_id",
         "summary": "Update a candidate",
         "parameters": [
           {
@@ -1699,7 +1699,7 @@
         "tags": [
           "candidates"
         ],
-        "operationId": "delete_v4_candidates_id",
+        "operationId": "delete_v1_candidates_id",
         "summary": "Delete a candidate",
         "parameters": [
           {
@@ -1909,12 +1909,12 @@
         "description": "Delete a candidate"
       }
     },
-    "/v4/documents/pdf": {
+    "/v1/documents/pdf": {
       "get": {
         "tags": [
           "pdf"
         ],
-        "operationId": "get_v4_documents_pdf",
+        "operationId": "get_v1_documents_pdf",
         "summary": "Download PDF references report",
         "parameters": [
           {
@@ -1949,12 +1949,12 @@
         "description": "Download PDF report"
       }
     },
-    "/v4/hiring_firms": {
+    "/v1/hiring_firms": {
       "get": {
         "tags": [
           "hiring_firms"
         ],
-        "operationId": "get_v4_hiring_firms",
+        "operationId": "get_v1_hiring_firms",
         "summary": "Index all hiring firms",
         "parameters": [
           {
@@ -2060,12 +2060,12 @@
         "description": "Index all hiring firms"
       }
     },
-    "/v4/hiring_firms/{id}": {
+    "/v1/hiring_firms/{id}": {
       "get": {
         "tags": [
           "hiring_firms"
         ],
-        "operationId": "get_v4_hiring_firms_id",
+        "operationId": "get_v1_hiring_firms_id",
         "summary": "Show specific hiring firm",
         "parameters": [
           {
@@ -2136,7 +2136,7 @@
         "tags": [
           "hiring_firms"
         ],
-        "operationId": "patch_v4_hiring_firms_id",
+        "operationId": "patch_v1_hiring_firms_id",
         "summary": "Update hiring firm",
         "parameters": [
           {
@@ -2248,7 +2248,7 @@
         "tags": [
           "hiring_firms"
         ],
-        "operationId": "delete_v4_hiring_firms_id",
+        "operationId": "delete_v1_hiring_firms_id",
         "summary": "Delete hiring firm",
         "parameters": [
           {
@@ -2315,12 +2315,12 @@
         "description": "Delete hiring firm"
       }
     },
-    "/v4/hiring_firms/{id}/analytics": {
+    "/v1/hiring_firms/{id}/analytics": {
       "get": {
         "tags": [
           "hiring_firms"
         ],
-        "operationId": "get_v4_hiring_firms_id_analytics",
+        "operationId": "get_v1_hiring_firms_id_analytics",
         "summary": "Show specific hiring firm analytics",
         "parameters": [
           {
@@ -2464,12 +2464,12 @@
         "description": "Show specific hiring firm analytics"
       }
     },
-    "/v4/hiring_firms/{id}/logo": {
+    "/v1/hiring_firms/{id}/logo": {
       "patch": {
         "tags": [
           "hiring_firms"
         ],
-        "operationId": "patch_v4_hiring_firms_id_logo",
+        "operationId": "patch_v1_hiring_firms_id_logo",
         "summary": "Update hiring firm logo",
         "parameters": [
           {
@@ -2556,12 +2556,12 @@
         "description": "Update hiring firm logo"
       }
     },
-    "/v4/metadata": {
+    "/v1/metadata": {
       "get": {
         "tags": [
           "metadata"
         ],
-        "operationId": "get_v4_metadata",
+        "operationId": "get_v1_metadata",
         "summary": "Index all metadata",
         "parameters": [
           {
@@ -2722,7 +2722,7 @@
         "tags": [
           "metadata"
         ],
-        "operationId": "post_v4_metadata",
+        "operationId": "post_v1_metadata",
         "summary": "Create a metadataum",
         "responses": {
           "200": {
@@ -2874,12 +2874,12 @@
         }
       }
     },
-    "/v4/oauth/login": {
+    "/v1/oauth/login": {
       "post": {
         "tags": [
           "oauth"
         ],
-        "operationId": "post_v4_oauth_login",
+        "operationId": "post_v1_oauth_login",
         "summary": "Log in user",
         "requestBody": {
           "content": {
@@ -2957,12 +2957,12 @@
         "security": []
       }
     },
-    "/v4/oauth/reset": {
+    "/v1/oauth/reset": {
       "get": {
         "tags": [
           "oauth"
         ],
-        "operationId": "get_v4_oauth_reset",
+        "operationId": "get_v1_oauth_reset",
         "summary": "Find reset password",
         "parameters": [
           {
@@ -3021,7 +3021,7 @@
         "tags": [
           "oauth"
         ],
-        "operationId": "post_v4_oauth_reset",
+        "operationId": "post_v1_oauth_reset",
         "summary": "Request reset password",
         "requestBody": {
           "content": {
@@ -3101,7 +3101,7 @@
         "tags": [
           "oauth"
         ],
-        "operationId": "patch_v4_oauth_reset",
+        "operationId": "patch_v1_oauth_reset",
         "summary": "Update password",
         "requestBody": {
           "content": {
@@ -3184,12 +3184,12 @@
         "security": []
       }
     },
-    "/v4/ping": {
+    "/v1/ping": {
       "get": {
         "tags": [
           "ping"
         ],
-        "operationId": "get_v4_ping",
+        "operationId": "get_v1_ping",
         "summary": "Check that the API is up",
         "description": "Returns `Pong`. It needs no token, so you can use it to check connectivity and the base URL before you sign in.",
         "security": [],
@@ -3224,12 +3224,12 @@
         }
       }
     },
-    "/v4/profiles/{id}": {
+    "/v1/profiles/{id}": {
       "get": {
         "tags": [
           "profiles"
         ],
-        "operationId": "get_v4_profiles_id",
+        "operationId": "get_v1_profiles_id",
         "summary": "Show specific candidate profile",
         "parameters": [
           {
@@ -3417,12 +3417,12 @@
         "description": "Show specific candidate profile"
       }
     },
-    "/v4/public/reference_requests": {
+    "/v1/public/reference_requests": {
       "get": {
         "tags": [
           "reference_requests"
         ],
-        "operationId": "get_v4_public_reference_requests",
+        "operationId": "get_v1_public_reference_requests",
         "summary": "Index all reference requests",
         "parameters": [
           {
@@ -3619,7 +3619,7 @@
         "tags": [
           "reference_requests"
         ],
-        "operationId": "post_v4_public_reference_requests",
+        "operationId": "post_v1_public_reference_requests",
         "summary": "Create reference request",
         "requestBody": {
           "content": {
@@ -3853,12 +3853,12 @@
         "security": []
       }
     },
-    "/v4/public/references": {
+    "/v1/public/references": {
       "post": {
         "tags": [
           "references"
         ],
-        "operationId": "post_v4_public_references",
+        "operationId": "post_v1_public_references",
         "summary": "Create reference answers",
         "requestBody": {
           "content": {
@@ -4145,12 +4145,12 @@
         "security": []
       }
     },
-    "/v4/public/references/{id}": {
+    "/v1/public/references/{id}": {
       "get": {
         "tags": [
           "references"
         ],
-        "operationId": "get_v4_public_references_id",
+        "operationId": "get_v1_public_references_id",
         "summary": "Show specific reference",
         "parameters": [
           {
@@ -4407,12 +4407,12 @@
         "security": []
       }
     },
-    "/v4/question_sets": {
+    "/v1/question_sets": {
       "get": {
         "tags": [
           "question_sets"
         ],
-        "operationId": "get_v4_question_sets",
+        "operationId": "get_v1_question_sets",
         "summary": "Index all question sets",
         "responses": {
           "200": {
@@ -4518,7 +4518,7 @@
         "tags": [
           "question_sets"
         ],
-        "operationId": "post_v4_question_sets",
+        "operationId": "post_v1_question_sets",
         "summary": "Create question set",
         "responses": {
           "200": {
@@ -4683,12 +4683,12 @@
         }
       }
     },
-    "/v4/question_sets/{id}": {
+    "/v1/question_sets/{id}": {
       "get": {
         "tags": [
           "question_sets"
         ],
-        "operationId": "get_v4_question_sets_id",
+        "operationId": "get_v1_question_sets_id",
         "summary": "Show specific question set",
         "parameters": [
           {
@@ -4805,7 +4805,7 @@
         "tags": [
           "question_sets"
         ],
-        "operationId": "patch_v4_question_sets_id",
+        "operationId": "patch_v1_question_sets_id",
         "summary": "Update a question set",
         "parameters": [
           {
@@ -5002,7 +5002,7 @@
         "tags": [
           "question_sets"
         ],
-        "operationId": "delete_v4_question_sets_id",
+        "operationId": "delete_v1_question_sets_id",
         "summary": "Delete a question set",
         "parameters": [
           {
@@ -5116,12 +5116,12 @@
         "description": "Delete a question set"
       }
     },
-    "/v4/questions": {
+    "/v1/questions": {
       "get": {
         "tags": [
           "questions"
         ],
-        "operationId": "get_v4_questions",
+        "operationId": "get_v1_questions",
         "summary": "Index all questions",
         "parameters": [
           {
@@ -5281,7 +5281,7 @@
         "tags": [
           "questions"
         ],
-        "operationId": "post_v4_questions",
+        "operationId": "post_v1_questions",
         "summary": "Create question",
         "responses": {
           "200": {
@@ -5543,12 +5543,12 @@
         }
       }
     },
-    "/v4/questions/{id}": {
+    "/v1/questions/{id}": {
       "get": {
         "tags": [
           "questions"
         ],
-        "operationId": "get_v4_questions_id",
+        "operationId": "get_v1_questions_id",
         "summary": "Show specific question",
         "parameters": [
           {
@@ -5673,7 +5673,7 @@
         "tags": [
           "questions"
         ],
-        "operationId": "patch_v4_questions_id",
+        "operationId": "patch_v1_questions_id",
         "summary": "Update a question",
         "parameters": [
           {
@@ -5941,7 +5941,7 @@
         "tags": [
           "questions"
         ],
-        "operationId": "delete_v4_questions_id",
+        "operationId": "delete_v1_questions_id",
         "summary": "Delete a question",
         "parameters": [
           {
@@ -6063,12 +6063,12 @@
         "description": "Delete a question"
       }
     },
-    "/v4/recruiters": {
+    "/v1/recruiters": {
       "get": {
         "tags": [
           "recruiters"
         ],
-        "operationId": "get_v4_recruiters",
+        "operationId": "get_v1_recruiters",
         "summary": "Index all recruiters",
         "parameters": [
           {
@@ -6256,12 +6256,12 @@
         "description": "Index all recruiters"
       }
     },
-    "/v4/recruiters/{id}": {
+    "/v1/recruiters/{id}": {
       "get": {
         "tags": [
           "recruiters"
         ],
-        "operationId": "get_v4_recruiters_id",
+        "operationId": "get_v1_recruiters_id",
         "summary": "Show specific recruiter",
         "parameters": [
           {
@@ -6414,7 +6414,7 @@
         "tags": [
           "recruiters"
         ],
-        "operationId": "patch_v4_recruiters_id",
+        "operationId": "patch_v1_recruiters_id",
         "summary": "Update a recruiter",
         "parameters": [
           {
@@ -6617,7 +6617,7 @@
         "tags": [
           "recruiters"
         ],
-        "operationId": "delete_v4_recruiters_id",
+        "operationId": "delete_v1_recruiters_id",
         "summary": "Delete a recruiter",
         "parameters": [
           {
@@ -6767,12 +6767,12 @@
         "description": "Delete a recruiter"
       }
     },
-    "/v4/recruiters/{recruiter_id}/analytics": {
+    "/v1/recruiters/{recruiter_id}/analytics": {
       "get": {
         "tags": [
           "recruiters"
         ],
-        "operationId": "get_v4_recruiters_recruiter_id_analytics",
+        "operationId": "get_v1_recruiters_recruiter_id_analytics",
         "summary": "Show specific recruiter analytics",
         "parameters": [
           {
@@ -6942,12 +6942,12 @@
         "description": "Show specific recruiter analytics"
       }
     },
-    "/v4/recruiters_with_user": {
+    "/v1/recruiters_with_user": {
       "post": {
         "tags": [
           "recruiters"
         ],
-        "operationId": "post_v4_recruiters_with_user",
+        "operationId": "post_v1_recruiters_with_user",
         "summary": "Create recruiter (from root recruiter)",
         "requestBody": {
           "content": {
@@ -7140,12 +7140,12 @@
         "description": "Create a recruiter (from root recruiter)"
       }
     },
-    "/v4/references": {
+    "/v1/references": {
       "get": {
         "tags": [
           "references"
         ],
-        "operationId": "get_v4_references",
+        "operationId": "get_v1_references",
         "summary": "Index all references",
         "parameters": [
           {
@@ -7225,7 +7225,7 @@
         "tags": [
           "references"
         ],
-        "operationId": "post_v4_references",
+        "operationId": "post_v1_references",
         "summary": "Create reference",
         "requestBody": {
           "required": true,
@@ -7425,12 +7425,12 @@
         "description": "Create a reference"
       }
     },
-    "/v4/references/{id}": {
+    "/v1/references/{id}": {
       "get": {
         "tags": [
           "references"
         ],
-        "operationId": "get_v4_references_id",
+        "operationId": "get_v1_references_id",
         "summary": "Show specific reference",
         "parameters": [
           {
@@ -7479,7 +7479,7 @@
         "tags": [
           "references"
         ],
-        "operationId": "patch_v4_references_id",
+        "operationId": "patch_v1_references_id",
         "summary": "Update a reference",
         "parameters": [
           {
@@ -7672,7 +7672,7 @@
         "tags": [
           "references"
         ],
-        "operationId": "delete_v4_references_id",
+        "operationId": "delete_v1_references_id",
         "summary": "Delete a reference",
         "parameters": [
           {
@@ -7928,12 +7928,12 @@
         "description": "Delete a reference"
       }
     },
-    "/v4/reminders/reference/{id}": {
+    "/v1/reminders/reference/{id}": {
       "post": {
         "tags": [
           "references"
         ],
-        "operationId": "post_v4_reminders_reference_id",
+        "operationId": "post_v1_reminders_reference_id",
         "summary": "Send reminder",
         "parameters": [
           {
@@ -7979,12 +7979,12 @@
         "description": "Send reminder (email and text message) to reference"
       }
     },
-    "/v4/reminders/reference_request/{id}": {
+    "/v1/reminders/reference_request/{id}": {
       "post": {
         "tags": [
           "reference_requests"
         ],
-        "operationId": "post_v4_reminders_reference_request_id",
+        "operationId": "post_v1_reminders_reference_request_id",
         "summary": "Send reminder",
         "parameters": [
           {
@@ -8030,12 +8030,12 @@
         "description": "Send reminder (email and text message) to candidate"
       }
     },
-    "/v4/reminders/verification/{id}": {
+    "/v1/reminders/verification/{id}": {
       "post": {
         "tags": [
           "verifications"
         ],
-        "operationId": "post_v4_reminders_verification_id",
+        "operationId": "post_v1_reminders_verification_id",
         "summary": "Send reminder",
         "parameters": [
           {
@@ -8081,12 +8081,12 @@
         "description": "Send reminder (email and text message) to the verifier"
       }
     },
-    "/v4/users": {
+    "/v1/users": {
       "get": {
         "tags": [
           "users"
         ],
-        "operationId": "get_v4_users",
+        "operationId": "get_v1_users",
         "summary": "Index all users",
         "parameters": [
           {
@@ -8232,12 +8232,12 @@
         "description": "Index all users"
       }
     },
-    "/v4/users/me": {
+    "/v1/users/me": {
       "get": {
         "tags": [
           "users"
         ],
-        "operationId": "get_v4_users_me",
+        "operationId": "get_v1_users_me",
         "summary": "Show logged user",
         "parameters": [
           {
@@ -8348,12 +8348,12 @@
         "description": "Show logged user"
       }
     },
-    "/v4/users/{id}": {
+    "/v1/users/{id}": {
       "get": {
         "tags": [
           "users"
         ],
-        "operationId": "get_v4_users_id",
+        "operationId": "get_v1_users_id",
         "summary": "Show specific user",
         "parameters": [
           {
@@ -8470,7 +8470,7 @@
       "bearerAuth": {
         "type": "http",
         "scheme": "bearer",
-        "description": "The token returned by POST /v4/oauth/login."
+        "description": "The token returned by POST /v1/oauth/login."
       }
     },
     "schemas": {

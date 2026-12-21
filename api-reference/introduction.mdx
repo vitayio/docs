@@ -1,16 +1,16 @@
 ---
 title: "Vitay API"
-description: "Base URLs, versioning, and request format for version 4 of the Vitay API."
+description: "Base URLs, versioning, and request format for version 1 of the Vitay customer API."
 ---
 
-The Vitay API lets you manage candidates, reference requests, references, question sets, and your firm's users from your own systems. This is version 4.
+The Vitay API lets you manage candidates, reference requests, references, question sets, and your firm's users from your own systems. This is version 1 of the customer API.
 
 ## Base URLs
 
 | Environment | URL |
 | --- | --- |
-| Production | `https://api.vitay.io/api/v4` |
-| Sandbox | `https://staging.api.vitay.io/api/v4` |
+| Production | `https://api.vitay.io/api/customer/v1` |
+| Sandbox | `https://staging.api.vitay.io/api/customer/v1` |
 
 Try your integration against the sandbox first. Sandbox accounts and data are separate from production.
 
@@ -44,7 +44,7 @@ List endpoints take `page[page]` and `page[page_size]` query parameters.
 
 ## Versions
 
-The version is the first segment of the path. Version 4 is separate from versions 1 to 3, so an integration built on an older version keeps working unchanged. Move to `/v4` when you are ready.
+The version is the last segment of the base URL, for example `/api/customer/v1`. The customer API has its own version numbers, separate from the older `/api/v1`, `/api/v2` and `/api/v3` paths, so an integration built on those keeps working unchanged. Move to `/api/customer/v1` when you are ready.
 
 <CardGroup cols={2}>
   <Card title="Authentication" href="/api-reference/authentication" />
