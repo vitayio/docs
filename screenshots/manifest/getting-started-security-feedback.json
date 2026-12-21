@@ -232,24 +232,6 @@
     "confidence": "manual"
   },
   {
-    "id": "support-mode-banner",
-    "article": "security-it/support-mode",
-    "alt": "The Support Mode banner across the top of the app with the Viewing as email, the countdown and the Exit Support Mode button",
-    "app": "references",
-    "as": "recruiter",
-    "path": "/dashboard",
-    "needs": "MANUAL: the banner renders only when the recruiter-token JWT carries a server-signed imp claim (ImpersonationService.init), which only the admin app issues when a Vitay staff member starts Support Mode. The docs credentials can't produce one. To automate: a staff user starts Support Mode on Sarah Johnson in the staging admin app, and the spec accepts that token as an extra role (e.g. as \"support\" reading DOCS_TOKEN_SUPPORT) since it expires within 1-4 hours",
-    "steps": [
-      {
-        "waitFor": "app-impersonation-banner .fixed-top"
-      }
-    ],
-    "capture": {
-      "selector": "app-impersonation-banner .fixed-top"
-    },
-    "confidence": "manual"
-  },
-  {
     "id": "candidate-feedback-tab",
     "article": "feedback/candidate-feedback",
     "alt": "A candidate's Feedback tab with the Feedback request button, the feedback surveys table and the employers table",
