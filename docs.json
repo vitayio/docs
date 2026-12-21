@@ -160,6 +160,7 @@
             "icon": "book-open",
             "pages": [
               "developers/reference-checks",
+              "developers/users",
               "developers/requests",
               "developers/errors",
               "developers/mcp"

@@ -70,7 +70,8 @@ Each operation in the API reference names the scope it needs. A key without it g
 | `reports:read` | Read reports as JSON or PDF | Yes | Yes |
 | `question_sets:read` | List question sets and read their questions | Yes | Yes |
 | `question_sets:write` | Create, change and delete question sets and their questions | Yes | No |
-| `recruiters:read` | List the account's users | Yes | Yes |
+| `recruiters:read` | Read the account's users | Yes | Yes |
+| `recruiters:write` | Add, deactivate and reactivate users | Yes | No |
 
 `GET /api/customer/v1/me` may also list `events:read` and `webhooks:manage`. No endpoint uses them yet.
 

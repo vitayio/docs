@@ -88,7 +88,7 @@ With a sandbox key, ask:
 
 The tool only sees what its key allows. A **Read only** key doesn't list the tools that change something.
 
-### Account and candidates
+### Account, users and candidates
 
 | Tool | What it does | Scope |
 |---|---|---|
@@ -99,6 +99,10 @@ The tool only sees what its key allows. A **Read only** key doesn't list the too
 | `save_candidate` | Creates a candidate by your own id, or updates the one that has it | `candidates:write` |
 | `delete_candidate` | Moves a candidate to the recycle bin | `candidates:write` |
 | `list_recruiters` | Lists the account's users | `recruiters:read` |
+| `get_recruiter` | Shows one user with their role | `recruiters:read` |
+| `add_recruiter` | Adds a user by email, as a Recruiter (live keys only) | `recruiters:write` |
+| `set_recruiter_active` | Deactivates or reactivates a user (live keys only) | `recruiters:write` |
+| `deactivate_recruiter` | Deactivates a user (live keys only) | `recruiters:write` |
 
 ### Reference checks and reports
 
@@ -144,7 +148,7 @@ The tools follow the same rules as the API: the same [rate limits](/developers/r
 ## Before you use a live key
 
 <Warning>
-  With a live key, `start_reference_check`, `remind_candidate`, `add_reference` and `remind_reference` contact real people straight away, and a message can't be taken back. Keep your AI tool's approval prompts on for them, and for the tools that delete or remove.
+  With a live key, `start_reference_check`, `remind_candidate`, `add_reference` and `remind_reference` contact real people straight away, and a message can't be taken back. `add_recruiter` gives a real person access to your account. Keep your AI tool's approval prompts on for them, and for the tools that delete, remove or deactivate.
 </Warning>
 
 - Give the tool its own key, so you can revoke it without stopping your integration. Choose **Read only** if it only needs to read.

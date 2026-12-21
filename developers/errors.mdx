@@ -76,6 +76,10 @@ The user the key acts as is no longer active in the account. Reading still works
 
 `simulate` only works with a sandbox key. With a live key, the candidate and the references answer for themselves.
 
+### live_only
+
+A sandbox key can't add or deactivate users, because the users of a sandbox are the real people who work with it. Use a live key.
+
 ### forbidden
 
 The key may not do this, for a reason none of the other codes covers. Send the `request_id` to [hello@vitay.io](mailto:hello@vitay.io).
@@ -113,6 +117,18 @@ A recruiter locked this question set in Vitay so that nobody changes it by accid
 ### question_set_is_default
 
 This is the question set checks get when they name none, so it can't be deleted. Make another set the account's default in Vitay first.
+
+### recruiter_deactivated
+
+This person is a deactivated user of the account, so they can't be added again. Bring them back with `PATCH /api/customer/v1/recruiters/{id}` and `"active": true`. The `detail` gives the path with their id.
+
+### recruiter_is_admin
+
+An Admin can't be deactivated or reactivated through the API. Do it in Vitay, under **Configuration > Users**.
+
+### recruiter_is_key_user
+
+This is the user your API key acts as, so deactivating them would stop the key. Deactivate them in Vitay, or with a key that acts as someone else.
 
 ### reference_check_completed
 

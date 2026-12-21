@@ -116,8 +116,9 @@ tags:
 - name: Question sets
   description: 'What the references are asked: read the sets, create and edit them
     and their questions.'
-- name: Lookups
-  description: The recruiters other endpoints take emails of.
+- name: Recruiters
+  description: 'The account''s users: look them up, add them, deactivate and reactivate
+    them.'
 - name: Sandbox
   description: 'Sandbox keys only: play the candidate and the references to run a
     check end to end.'
@@ -1493,6 +1494,7 @@ paths:
                     - question_sets:read
                     - question_sets:write
                     - recruiters:read
+                    - recruiters:write
                     - events:read
                     - webhooks:manage
                     expires_at: '2027-12-01T14:00:00Z'
@@ -1527,6 +1529,7 @@ paths:
                     - question_sets:read
                     - question_sets:write
                     - recruiters:read
+                    - recruiters:write
                     - events:read
                     - webhooks:manage
                     expires_at: '2027-12-01T14:00:00Z'
@@ -3077,7 +3080,7 @@ paths:
     get:
       summary: List recruiters
       tags:
-      - Lookups
+      - Recruiters
       operationId: listRecruiters
       security:
       - bearerAuth:
@@ -3111,6 +3114,10 @@ paths:
                       id: 3d8e9f0a-1b2c-4d3e-9f4a-5b6c7d8e9f01
                       name: Ada Lovelace
                       email: ada@example.com
+                      first_name: Ada
+                      last_name: Lovelace
+                      role: Admin
+                      admin: true
                       active: true
                       created_at: '2026-12-01T14:03:11Z'
                     has_more: false
@@ -3164,6 +3171,724 @@ paths:
           "$ref": "#/components/responses/Unauthorized"
         '403':
           "$ref": "#/components/responses/Forbidden"
+        '429':
+          "$ref": "#/components/responses/RateLimited"
+        '500':
+          "$ref": "#/components/responses/InternalError"
+    post:
+      summary: Add a recruiter
+      tags:
+      - Recruiters
+      operationId: createRecruiter
+      security:
+      - bearerAuth:
+        - recruiters:write
+      - apiKeyHeader:
+        - recruiters:write
+      parameters:
+      - "$ref": "#/components/parameters/IdempotencyKey"
+      description: |
+        Adds a user to the account, with the Recruiter role. Roles are changed in Vitay, never through the API.
+
+        - A person new to Vitay gets an account, and an email with their sign-in details unless `send_invite` is `false`.
+        - A person who already has a Vitay account is added with it. Their name stays as they set it, and they get no
+          email.
+        - A person who is already an active user of the account is returned as they are, with `created: false` and a
+          `200`.
+
+        A sandbox key gets a 403 `live_only`: the members of a sandbox are the real people who use it. Requires the
+        `recruiters:write` scope.
+      responses:
+        '200':
+          description: They already were an active user of the account; nothing changed
+          headers:
+            Location:
+              schema:
+                type: string
+                format: uri
+              description: The user.
+            Request-Id:
+              "$ref": "#/components/headers/RequestId"
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimitLimit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimitRemaining"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimitReset"
+            Idempotent-Replayed:
+              "$ref": "#/components/headers/IdempotentReplayed"
+          content:
+            application/json:
+              examples:
+                already_a_user:
+                  value:
+                    object: recruiter
+                    id: 3d8e9f0a-1b2c-4d3e-9f4a-5b6c7d8e9f02
+                    name: Alan Turing
+                    email: alan@example.com
+                    first_name: Alan
+                    last_name: Turing
+                    role: Recruiter
+                    admin: false
+                    active: true
+                    created_at: '2026-12-01T14:03:11Z'
+                    created: false
+              schema:
+                "$ref": "#/components/schemas/AddedRecruiter"
+        '201':
+          description: The user was added
+          headers:
+            Location:
+              schema:
+                type: string
+                format: uri
+              description: The user.
+            Request-Id:
+              "$ref": "#/components/headers/RequestId"
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimitLimit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimitRemaining"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimitReset"
+            Idempotent-Replayed:
+              "$ref": "#/components/headers/IdempotentReplayed"
+          content:
+            application/json:
+              examples:
+                added:
+                  value:
+                    object: recruiter
+                    id: 3d8e9f0a-1b2c-4d3e-9f4a-5b6c7d8e9f02
+                    name: Alan Turing
+                    email: alan@example.com
+                    first_name: Alan
+                    last_name: Turing
+                    role: Recruiter
+                    admin: false
+                    active: true
+                    created_at: '2026-12-01T14:03:11Z'
+                    created: true
+              schema:
+                "$ref": "#/components/schemas/AddedRecruiter"
+        '400':
+          description: |-
+            The body or a header is not valid
+
+            - `invalid_parameter`: Unknown field(s): role. This takes: email, first_name, last_name, send_invite.
+            - `invalid_json`: The request body is not valid JSON. Send a JSON object with `Content-Type: application/json`.
+            - `invalid_idempotency_key`: The Idempotency-Key header must be at most 255 characters. A UUID works well.
+          x-problem-codes:
+          - invalid_parameter
+          - invalid_json
+          - invalid_idempotency_key
+          headers:
+            Request-Id:
+              "$ref": "#/components/headers/RequestId"
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimitLimit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimitRemaining"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimitReset"
+            Idempotent-Replayed:
+              "$ref": "#/components/headers/IdempotentReplayed"
+          content:
+            application/problem+json:
+              schema:
+                "$ref": "#/components/schemas/Problem"
+              examples:
+                invalid_parameter:
+                  summary: invalid_parameter
+                  value:
+                    type: https://help.vitay.io/developers/errors#invalid_parameter
+                    title: Bad Request
+                    status: 400
+                    code: invalid_parameter
+                    detail: 'Unknown field(s): role. This takes: email, first_name,
+                      last_name, send_invite.'
+                    request_id: 9d4e5f6a-7b8c-4d9e-9f0a-1b2c3d4e5f01
+                    errors:
+                    - field: role
+                      code: invalid
+                      message: 'Unknown field(s): role. This takes: email, first_name,
+                        last_name, send_invite.'
+                invalid_json:
+                  summary: invalid_json
+                  value:
+                    type: https://help.vitay.io/developers/errors#invalid_json
+                    title: Bad Request
+                    status: 400
+                    code: invalid_json
+                    detail: 'The request body is not valid JSON. Send a JSON object
+                      with `Content-Type: application/json`.'
+                    request_id: 9d4e5f6a-7b8c-4d9e-9f0a-1b2c3d4e5f01
+                invalid_idempotency_key:
+                  summary: invalid_idempotency_key
+                  value:
+                    type: https://help.vitay.io/developers/errors#invalid_idempotency_key
+                    title: Bad Request
+                    status: 400
+                    code: invalid_idempotency_key
+                    detail: The Idempotency-Key header must be at most 255 characters.
+                      A UUID works well.
+                    request_id: 9d4e5f6a-7b8c-4d9e-9f0a-1b2c3d4e5f01
+        '401':
+          "$ref": "#/components/responses/Unauthorized"
+        '403':
+          "$ref": "#/components/responses/Forbidden"
+        '409':
+          description: |-
+            They are a deactivated user of the account, or the Idempotency-Key conflicts
+
+            - `recruiter_deactivated`: This person is a deactivated user of the account. Reactivate them with PATCH /api/customer/v1/recruiters/3d8e9f0a-1b2c-4d3e-9f4a-5b6c7d8e9f02 and `active: true`.
+            - `idempotency_key_reused`: This Idempotency-Key was already used for a different request in the last 24 hours. Send a new key for a new request.
+            - `idempotency_request_in_progress`: A request with this Idempotency-Key is still being processed. Retry in a moment to get its result.
+          x-problem-codes:
+          - recruiter_deactivated
+          - idempotency_key_reused
+          - idempotency_request_in_progress
+          headers:
+            Retry-After:
+              description: Seconds to wait before retrying. Sent with `idempotency_request_in_progress`.
+              schema:
+                type: integer
+              required: false
+            Request-Id:
+              "$ref": "#/components/headers/RequestId"
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimitLimit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimitRemaining"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimitReset"
+            Idempotent-Replayed:
+              "$ref": "#/components/headers/IdempotentReplayed"
+          content:
+            application/problem+json:
+              schema:
+                "$ref": "#/components/schemas/Problem"
+              examples:
+                recruiter_deactivated:
+                  summary: recruiter_deactivated
+                  value:
+                    type: https://help.vitay.io/developers/errors#recruiter_deactivated
+                    title: Conflict
+                    status: 409
+                    code: recruiter_deactivated
+                    detail: 'This person is a deactivated user of the account. Reactivate
+                      them with PATCH /api/customer/v1/recruiters/3d8e9f0a-1b2c-4d3e-9f4a-5b6c7d8e9f02
+                      and `active: true`.'
+                    request_id: 9d4e5f6a-7b8c-4d9e-9f0a-1b2c3d4e5f01
+                idempotency_key_reused:
+                  summary: idempotency_key_reused
+                  value:
+                    type: https://help.vitay.io/developers/errors#idempotency_key_reused
+                    title: Conflict
+                    status: 409
+                    code: idempotency_key_reused
+                    detail: This Idempotency-Key was already used for a different
+                      request in the last 24 hours. Send a new key for a new request.
+                    request_id: 9d4e5f6a-7b8c-4d9e-9f0a-1b2c3d4e5f01
+                idempotency_request_in_progress:
+                  summary: idempotency_request_in_progress
+                  value:
+                    type: https://help.vitay.io/developers/errors#idempotency_request_in_progress
+                    title: Conflict
+                    status: 409
+                    code: idempotency_request_in_progress
+                    detail: A request with this Idempotency-Key is still being processed.
+                      Retry in a moment to get its result.
+                    request_id: 9d4e5f6a-7b8c-4d9e-9f0a-1b2c3d4e5f01
+        '422':
+          description: |-
+            A field is missing or not valid; nobody was added
+
+            - `validation_failed`: Fix these fields and retry: email, last_name.
+          x-problem-codes:
+          - validation_failed
+          headers:
+            Request-Id:
+              "$ref": "#/components/headers/RequestId"
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimitLimit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimitRemaining"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimitReset"
+            Idempotent-Replayed:
+              "$ref": "#/components/headers/IdempotentReplayed"
+          content:
+            application/problem+json:
+              schema:
+                "$ref": "#/components/schemas/Problem"
+              examples:
+                validation_failed:
+                  summary: validation_failed
+                  value:
+                    type: https://help.vitay.io/developers/errors#validation_failed
+                    title: Unprocessable Content
+                    status: 422
+                    code: validation_failed
+                    detail: 'Fix these fields and retry: email, last_name.'
+                    request_id: 9d4e5f6a-7b8c-4d9e-9f0a-1b2c3d4e5f01
+                    errors:
+                    - field: email
+                      code: invalid
+                      message: email is not a valid email address
+                    - field: last_name
+                      code: blank
+                      message: last_name is required
+        '429':
+          "$ref": "#/components/responses/RateLimited"
+        '500':
+          "$ref": "#/components/responses/InternalError"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/RecruiterInput"
+            examples:
+              recruiter:
+                summary: Add a user
+                value:
+                  email: alan@example.com
+                  first_name: Alan
+                  last_name: Turing
+        required: true
+  "/api/customer/v1/recruiters/{id}":
+    parameters:
+    - name: id
+      in: path
+      schema:
+        type: string
+        format: uuid
+      description: Vitay's id for the user.
+      required: true
+    get:
+      summary: Get a recruiter
+      tags:
+      - Recruiters
+      operationId: getRecruiter
+      security:
+      - bearerAuth:
+        - recruiters:read
+      - apiKeyHeader:
+        - recruiters:read
+      description: One user of the account, deactivated or not. Requires the `recruiters:read`
+        scope.
+      responses:
+        '200':
+          description: The user
+          content:
+            application/json:
+              examples:
+                recruiter:
+                  value:
+                    object: recruiter
+                    id: 3d8e9f0a-1b2c-4d3e-9f4a-5b6c7d8e9f01
+                    name: Ada Lovelace
+                    email: ada@example.com
+                    first_name: Ada
+                    last_name: Lovelace
+                    role: Admin
+                    admin: true
+                    active: true
+                    created_at: '2026-12-01T14:03:11Z'
+              schema:
+                "$ref": "#/components/schemas/Recruiter"
+          headers:
+            Request-Id:
+              "$ref": "#/components/headers/RequestId"
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimitLimit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimitRemaining"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimitReset"
+        '401':
+          "$ref": "#/components/responses/Unauthorized"
+        '403':
+          "$ref": "#/components/responses/Forbidden"
+        '404':
+          description: |-
+            No such user in this account
+
+            - `not_found`: No recruiter with that id in this account.
+          x-problem-codes:
+          - not_found
+          headers:
+            Request-Id:
+              "$ref": "#/components/headers/RequestId"
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimitLimit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimitRemaining"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimitReset"
+          content:
+            application/problem+json:
+              schema:
+                "$ref": "#/components/schemas/Problem"
+              examples:
+                not_found:
+                  summary: not_found
+                  value:
+                    type: https://help.vitay.io/developers/errors#not_found
+                    title: Not Found
+                    status: 404
+                    code: not_found
+                    detail: No recruiter with that id in this account.
+                    request_id: 9d4e5f6a-7b8c-4d9e-9f0a-1b2c3d4e5f01
+        '429':
+          "$ref": "#/components/responses/RateLimited"
+        '500':
+          "$ref": "#/components/responses/InternalError"
+    patch:
+      summary: Deactivate or reactivate a recruiter
+      tags:
+      - Recruiters
+      operationId: updateRecruiter
+      security:
+      - bearerAuth:
+        - recruiters:write
+      - apiKeyHeader:
+        - recruiters:write
+      description: |
+        `active: false` deactivates the user, as `DELETE` does. `active: true` brings a deactivated user back: they can
+        sign in again, with the role they had. Nothing else about a user can be changed through the API: their name and
+        email are their own, and roles are changed in Vitay. An Admin, and the user the key acts as, are refused.
+
+        A sandbox key gets a 403 `live_only`: the members of a sandbox are the real people who use it. Requires the
+        `recruiters:write` scope.
+      parameters: []
+      responses:
+        '200':
+          description: The user, as they now are
+          content:
+            application/json:
+              examples:
+                reactivated:
+                  value:
+                    object: recruiter
+                    id: 3d8e9f0a-1b2c-4d3e-9f4a-5b6c7d8e9f02
+                    name: Alan Turing
+                    email: alan@example.com
+                    first_name: Alan
+                    last_name: Turing
+                    role: Recruiter
+                    admin: false
+                    active: true
+                    created_at: '2026-12-01T14:03:11Z'
+              schema:
+                "$ref": "#/components/schemas/Recruiter"
+          headers:
+            Request-Id:
+              "$ref": "#/components/headers/RequestId"
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimitLimit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimitRemaining"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimitReset"
+        '400':
+          description: |-
+            The body is not valid
+
+            - `invalid_parameter`: Unknown field(s): role. This takes: active.
+            - `invalid_json`: The request body is not valid JSON. Send a JSON object with `Content-Type: application/json`.
+          x-problem-codes:
+          - invalid_parameter
+          - invalid_json
+          headers:
+            Request-Id:
+              "$ref": "#/components/headers/RequestId"
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimitLimit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimitRemaining"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimitReset"
+          content:
+            application/problem+json:
+              schema:
+                "$ref": "#/components/schemas/Problem"
+              examples:
+                invalid_parameter:
+                  summary: invalid_parameter
+                  value:
+                    type: https://help.vitay.io/developers/errors#invalid_parameter
+                    title: Bad Request
+                    status: 400
+                    code: invalid_parameter
+                    detail: 'Unknown field(s): role. This takes: active.'
+                    request_id: 9d4e5f6a-7b8c-4d9e-9f0a-1b2c3d4e5f01
+                    errors:
+                    - field: role
+                      code: invalid
+                      message: 'Unknown field(s): role. This takes: active.'
+                invalid_json:
+                  summary: invalid_json
+                  value:
+                    type: https://help.vitay.io/developers/errors#invalid_json
+                    title: Bad Request
+                    status: 400
+                    code: invalid_json
+                    detail: 'The request body is not valid JSON. Send a JSON object
+                      with `Content-Type: application/json`.'
+                    request_id: 9d4e5f6a-7b8c-4d9e-9f0a-1b2c3d4e5f01
+        '401':
+          "$ref": "#/components/responses/Unauthorized"
+        '403':
+          "$ref": "#/components/responses/Forbidden"
+        '404':
+          description: |-
+            No such user in this account
+
+            - `not_found`: No recruiter with that id in this account.
+          x-problem-codes:
+          - not_found
+          headers:
+            Request-Id:
+              "$ref": "#/components/headers/RequestId"
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimitLimit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimitRemaining"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimitReset"
+          content:
+            application/problem+json:
+              schema:
+                "$ref": "#/components/schemas/Problem"
+              examples:
+                not_found:
+                  summary: not_found
+                  value:
+                    type: https://help.vitay.io/developers/errors#not_found
+                    title: Not Found
+                    status: 404
+                    code: not_found
+                    detail: No recruiter with that id in this account.
+                    request_id: 9d4e5f6a-7b8c-4d9e-9f0a-1b2c3d4e5f01
+        '409':
+          description: |-
+            This user can't be deactivated or reactivated through the API
+
+            - `recruiter_is_admin`: An Admin can't be deactivated through the API. Do it in Vitay: Configuration > Users.
+            - `recruiter_is_key_user`: This is the user this API key acts as, so the key would stop working. Deactivate them in Vitay, or with a key that acts as someone else. Do it in Vitay: Configuration > Users.
+          x-problem-codes:
+          - recruiter_is_admin
+          - recruiter_is_key_user
+          headers:
+            Request-Id:
+              "$ref": "#/components/headers/RequestId"
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimitLimit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimitRemaining"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimitReset"
+          content:
+            application/problem+json:
+              schema:
+                "$ref": "#/components/schemas/Problem"
+              examples:
+                recruiter_is_admin:
+                  summary: recruiter_is_admin
+                  value:
+                    type: https://help.vitay.io/developers/errors#recruiter_is_admin
+                    title: Conflict
+                    status: 409
+                    code: recruiter_is_admin
+                    detail: 'An Admin can''t be deactivated through the API. Do it
+                      in Vitay: Configuration > Users.'
+                    request_id: 9d4e5f6a-7b8c-4d9e-9f0a-1b2c3d4e5f01
+                recruiter_is_key_user:
+                  summary: recruiter_is_key_user
+                  value:
+                    type: https://help.vitay.io/developers/errors#recruiter_is_key_user
+                    title: Conflict
+                    status: 409
+                    code: recruiter_is_key_user
+                    detail: 'This is the user this API key acts as, so the key would
+                      stop working. Deactivate them in Vitay, or with a key that acts
+                      as someone else. Do it in Vitay: Configuration > Users.'
+                    request_id: 9d4e5f6a-7b8c-4d9e-9f0a-1b2c3d4e5f01
+        '422':
+          description: |-
+            `active` is missing or not a boolean; nothing was changed
+
+            - `validation_failed`: Fix these fields and retry: active.
+          x-problem-codes:
+          - validation_failed
+          headers:
+            Request-Id:
+              "$ref": "#/components/headers/RequestId"
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimitLimit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimitRemaining"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimitReset"
+          content:
+            application/problem+json:
+              schema:
+                "$ref": "#/components/schemas/Problem"
+              examples:
+                validation_failed:
+                  summary: validation_failed
+                  value:
+                    type: https://help.vitay.io/developers/errors#validation_failed
+                    title: Unprocessable Content
+                    status: 422
+                    code: validation_failed
+                    detail: 'Fix these fields and retry: active.'
+                    request_id: 9d4e5f6a-7b8c-4d9e-9f0a-1b2c3d4e5f01
+                    errors:
+                    - field: active
+                      code: invalid
+                      message: active must be true or false
+        '429':
+          "$ref": "#/components/responses/RateLimited"
+        '500':
+          "$ref": "#/components/responses/InternalError"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/RecruiterUpdateInput"
+            examples:
+              reactivate:
+                summary: Bring a deactivated user back
+                value:
+                  active: true
+        required: true
+    delete:
+      summary: Deactivate a recruiter
+      tags:
+      - Recruiters
+      operationId: deleteRecruiter
+      security:
+      - bearerAuth:
+        - recruiters:write
+      - apiKeyHeader:
+        - recruiters:write
+      description: |
+        Deactivates the user, as removing them on the Users page of Vitay does: they are signed out and can no longer
+        sign in. Nothing is erased: their candidates and reference checks stay, they are still listed with
+        `active: false`, and `PATCH` with `active: true` brings them back. Deactivating a user who is already
+        deactivated changes nothing. An Admin, and the user the key acts as, are refused.
+
+        A sandbox key gets a 403 `live_only`: the members of a sandbox are the real people who use it. Requires the
+        `recruiters:write` scope.
+      responses:
+        '200':
+          description: The deactivated user
+          content:
+            application/json:
+              examples:
+                deactivated:
+                  value:
+                    object: recruiter
+                    id: 3d8e9f0a-1b2c-4d3e-9f4a-5b6c7d8e9f02
+                    name: Alan Turing
+                    email: alan@example.com
+                    first_name: Alan
+                    last_name: Turing
+                    role: Recruiter
+                    admin: false
+                    active: false
+                    created_at: '2026-12-01T14:03:11Z'
+              schema:
+                "$ref": "#/components/schemas/Recruiter"
+          headers:
+            Request-Id:
+              "$ref": "#/components/headers/RequestId"
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimitLimit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimitRemaining"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimitReset"
+        '401':
+          "$ref": "#/components/responses/Unauthorized"
+        '403':
+          "$ref": "#/components/responses/Forbidden"
+        '404':
+          description: |-
+            No such user in this account
+
+            - `not_found`: No recruiter with that id in this account.
+          x-problem-codes:
+          - not_found
+          headers:
+            Request-Id:
+              "$ref": "#/components/headers/RequestId"
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimitLimit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimitRemaining"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimitReset"
+          content:
+            application/problem+json:
+              schema:
+                "$ref": "#/components/schemas/Problem"
+              examples:
+                not_found:
+                  summary: not_found
+                  value:
+                    type: https://help.vitay.io/developers/errors#not_found
+                    title: Not Found
+                    status: 404
+                    code: not_found
+                    detail: No recruiter with that id in this account.
+                    request_id: 9d4e5f6a-7b8c-4d9e-9f0a-1b2c3d4e5f01
+        '409':
+          description: |-
+            This user can't be deactivated through the API
+
+            - `recruiter_is_admin`: An Admin can't be deactivated through the API. Do it in Vitay: Configuration > Users.
+            - `recruiter_is_key_user`: This is the user this API key acts as, so the key would stop working. Deactivate them in Vitay, or with a key that acts as someone else. Do it in Vitay: Configuration > Users.
+          x-problem-codes:
+          - recruiter_is_admin
+          - recruiter_is_key_user
+          headers:
+            Request-Id:
+              "$ref": "#/components/headers/RequestId"
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimitLimit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimitRemaining"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimitReset"
+          content:
+            application/problem+json:
+              schema:
+                "$ref": "#/components/schemas/Problem"
+              examples:
+                recruiter_is_admin:
+                  summary: recruiter_is_admin
+                  value:
+                    type: https://help.vitay.io/developers/errors#recruiter_is_admin
+                    title: Conflict
+                    status: 409
+                    code: recruiter_is_admin
+                    detail: 'An Admin can''t be deactivated through the API. Do it
+                      in Vitay: Configuration > Users.'
+                    request_id: 9d4e5f6a-7b8c-4d9e-9f0a-1b2c3d4e5f01
+                recruiter_is_key_user:
+                  summary: recruiter_is_key_user
+                  value:
+                    type: https://help.vitay.io/developers/errors#recruiter_is_key_user
+                    title: Conflict
+                    status: 409
+                    code: recruiter_is_key_user
+                    detail: 'This is the user this API key acts as, so the key would
+                      stop working. Deactivate them in Vitay, or with a key that acts
+                      as someone else. Do it in Vitay: Configuration > Users.'
+                    request_id: 9d4e5f6a-7b8c-4d9e-9f0a-1b2c3d4e5f01
         '429':
           "$ref": "#/components/responses/RateLimited"
         '500':
@@ -6213,6 +6938,7 @@ components:
             - question_sets:read
             - question_sets:write
             - recruiters:read
+            - recruiters:write
             - events:read
             - webhooks:manage
         expires_at:
@@ -7903,6 +8629,10 @@ components:
       - id
       - name
       - email
+      - first_name
+      - last_name
+      - role
+      - admin
       - active
       - created_at
       properties:
@@ -7925,6 +8655,25 @@ components:
           - 'null'
           description: Pass it as `recruiter_email` or `assigned_recruiter_email`.
           format: email
+        first_name:
+          type:
+          - string
+          - 'null'
+        last_name:
+          type:
+          - string
+          - 'null'
+        role:
+          type:
+          - string
+          - 'null'
+          description: The name of their role in the account (`Admin`, `Supervisor`,
+            `Recruiter`, `View only`, or one the account made). Null for a user who
+            has none yet. Roles are changed in Vitay.
+        admin:
+          type: boolean
+          description: An Admin of the account. Admins can't be deactivated through
+            the API.
         active:
           type: boolean
           description: Deactivated users are listed too, but a check can't come from
@@ -7959,6 +8708,106 @@ components:
           - string
           - 'null'
           description: Pass as `cursor` to get the next page. Null on the last page.
+    AddedRecruiter:
+      type: object
+      description: The user, and whether this request added them.
+      required:
+      - object
+      - id
+      - name
+      - email
+      - first_name
+      - last_name
+      - role
+      - admin
+      - active
+      - created_at
+      - created
+      properties:
+        object:
+          type: string
+          enum:
+          - recruiter
+          description: Always `recruiter`.
+        id:
+          type: string
+          format: uuid
+        name:
+          type:
+          - string
+          - 'null'
+          description: Full name.
+        email:
+          type:
+          - string
+          - 'null'
+          description: Pass it as `recruiter_email` or `assigned_recruiter_email`.
+          format: email
+        first_name:
+          type:
+          - string
+          - 'null'
+        last_name:
+          type:
+          - string
+          - 'null'
+        role:
+          type:
+          - string
+          - 'null'
+          description: The name of their role in the account (`Admin`, `Supervisor`,
+            `Recruiter`, `View only`, or one the account made). Null for a user who
+            has none yet. Roles are changed in Vitay.
+        admin:
+          type: boolean
+          description: An Admin of the account. Admins can't be deactivated through
+            the API.
+        active:
+          type: boolean
+          description: Deactivated users are listed too, but a check can't come from
+            them.
+        created_at:
+          type: string
+          format: date-time
+        created:
+          type: boolean
+          description: "`true` when this request added the user, `false` when they
+            already were an active user of the account and are returned as they are."
+    RecruiterInput:
+      type: object
+      description: The person to add. They get the Recruiter role.
+      required:
+      - email
+      - first_name
+      - last_name
+      properties:
+        email:
+          type: string
+          description: 'Who they are: a person who already has a Vitay account is
+            added with it.'
+          format: email
+          maxLength: 255
+        first_name:
+          type: string
+          maxLength: 64
+        last_name:
+          type: string
+          maxLength: 64
+        send_invite:
+          type: boolean
+          description: 'Email a person new to Vitay their sign-in details. Default:
+            `true`.'
+    RecruiterUpdateInput:
+      type: object
+      description: Whether the user is active. Nothing else about a user can be changed
+        through the API.
+      required:
+      - active
+      properties:
+        active:
+          type: boolean
+          description: "`false` deactivates the user, `true` brings a deactivated
+            user back."
     SimulateInput:
       type: object
       description: The action, and the fields it takes. A field the action doesn't
@@ -8137,6 +8986,7 @@ components:
         - `account_deactivated`: This Vitay account is deactivated. Contact Vitay support.
         - `acting_recruiter_inactive`: Writes only. The user this API key acts as is no longer active in this account. Create a key that acts as an active user and revoke this one.
         - `sandbox_only`: Simulate only. Simulation only works with a sandbox key (vitay_sk_sandbox_…), on the sandbox account.
+        - `live_only`: Changing users only. A sandbox key can't change the account's users: the members of a sandbox are the real people who use it. Use a live key.
         - `forbidden`: This API key may not do that.
       x-problem-codes:
       - missing_scope
@@ -8144,6 +8994,7 @@ components:
       - account_deactivated
       - acting_recruiter_inactive
       - sandbox_only
+      - live_only
       - forbidden
       headers:
         Request-Id:
@@ -8202,6 +9053,17 @@ components:
                 code: sandbox_only
                 detail: Simulate only. Simulation only works with a sandbox key (vitay_sk_sandbox_…),
                   on the sandbox account.
+                request_id: 9d4e5f6a-7b8c-4d9e-9f0a-1b2c3d4e5f01
+            live_only:
+              summary: live_only
+              value:
+                type: https://help.vitay.io/developers/errors#live_only
+                title: Forbidden
+                status: 403
+                code: live_only
+                detail: 'Changing users only. A sandbox key can''t change the account''s
+                  users: the members of a sandbox are the real people who use it.
+                  Use a live key.'
                 request_id: 9d4e5f6a-7b8c-4d9e-9f0a-1b2c3d4e5f01
             forbidden:
               summary: forbidden
