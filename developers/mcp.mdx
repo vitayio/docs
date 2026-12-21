@@ -88,27 +88,63 @@ With a sandbox key, ask:
 
 The tool only sees what its key allows. A **Read only** key doesn't list the tools that change something.
 
+### Account and candidates
+
 | Tool | What it does | Scope |
 |---|---|---|
 | `get_account` | Shows the account, region and scopes of the key | Any |
 | `find_candidates` | Lists candidates, or finds one by email | `candidates:read` |
+| `get_candidate` | Shows one candidate by Vitay's id | `candidates:read` |
 | `get_candidate_by_external_id` | Finds a candidate by your own id for them | `candidates:read` |
+| `save_candidate` | Creates a candidate by your own id, or updates the one that has it | `candidates:write` |
+| `delete_candidate` | Moves a candidate to the recycle bin | `candidates:write` |
+| `list_recruiters` | Lists the account's users | `recruiters:read` |
+
+### Reference checks and reports
+
+| Tool | What it does | Scope |
+|---|---|---|
 | `list_reference_checks` | Lists checks | `reference_checks:read` |
 | `get_reference_check` | Shows one check and its progress | `reference_checks:read` |
-| `get_report` | Reads the scores and answers | `reports:read` |
-| `list_question_sets` | Lists the question sets a check can use | `question_sets:read` |
-| `list_recruiters` | Lists the account's users | `recruiters:read` |
 | `start_reference_check` | Asks a candidate for references | `reference_checks:write` |
 | `remind_candidate` | Reminds a candidate who hasn't answered | `reference_checks:write` |
 | `cancel_reference_check` | Cancels a check | `reference_checks:write` |
+| `get_report` | Reads the scores and answers of one check | `reports:read` |
+| `get_candidate_report` | Reads the scores and answers across all of a candidate's checks | `reports:read` |
 | `simulate_reference_check` | Plays the candidate or a reference (sandbox keys only) | `reference_checks:write` |
+
+### References and answers
+
+| Tool | What it does | Scope |
+|---|---|---|
+| `list_references` | Lists the references of one check | `references:read` |
+| `list_candidate_references` | Lists every reference of a candidate | `references:read` |
+| `get_reference` | Shows one reference with its answers | `references:read` |
+| `add_reference` | Adds a reference you already know | `references:write` |
+| `update_reference` | Changes a reference who hasn't answered yet | `references:write` |
+| `remind_reference` | Reminds a reference who hasn't answered | `references:write` |
+| `remove_reference` | Removes a reference, with its answers | `references:write` |
+| `correct_answer` | Rewrites a text answer or a comment | `answers:write` |
+
+### Question sets
+
+| Tool | What it does | Scope |
+|---|---|---|
+| `list_question_sets` | Lists the question sets a check can use | `question_sets:read` |
+| `get_question_set` | Shows one set with its questions | `question_sets:read` |
+| `create_question_set` | Creates a set, with its questions if you send them | `question_sets:write` |
+| `rename_question_set` | Changes a set's title | `question_sets:write` |
+| `delete_question_set` | Takes a set out of the lists | `question_sets:write` |
+| `add_question` | Adds a question to a set | `question_sets:write` |
+| `update_question` | Changes or moves a question | `question_sets:write` |
+| `remove_question` | Removes a question from a set | `question_sets:write` |
 
 The tools follow the same rules as the API: the same [rate limits](/developers/requests#rate-limits), the same [errors](/developers/errors), and one open check per candidate.
 
 ## Before you use a live key
 
 <Warning>
-  With a live key, `start_reference_check` and `remind_candidate` contact real people straight away, and a message can't be taken back. Keep your AI tool's approval prompts on for them.
+  With a live key, `start_reference_check`, `remind_candidate`, `add_reference` and `remind_reference` contact real people straight away, and a message can't be taken back. Keep your AI tool's approval prompts on for them, and for the tools that delete or remove.
 </Warning>
 
 - Give the tool its own key, so you can revoke it without stopping your integration. Choose **Read only** if it only needs to read.
