@@ -1,0 +1,113 @@
+---
+title: "Retries, lists and limits"
+description: "Retry requests without starting a check twice, page through lists, poll for changes, stay under the rate limits, and store your own ids."
+---
+
+The same rules apply to every `/api/customer/v1` endpoint. Send bodies as JSON with `Content-Type: application/json`.
+
+## Retry safely
+
+Send an `Idempotency-Key` header with every `POST`. A new UUID for each thing you want to do works well. The longest key accepted is 255 characters.
+
+```bash
+curl -X POST "$VITAY_API/api/customer/v1/reference_checks" \
+  -H "Authorization: Bearer $VITAY_API_KEY" \
+  -H "Content-Type: application/json" \
+  -H "Idempotency-Key: 0f4c9a52-7d0e-4d0b-9a3f-2f1f8e6b7c11" \
+  -d '{ "candidate_id": "4e9f0a1b-2c3d-4e4f-8a5b-6c7d8e9f0a01" }'
+```
+
+If the connection drops, send the same request with the same key. Within 24 hours you get the first answer again, marked with `Idempotent-Replayed: true`, and nothing happens twice.
+
+| You send the same key with | Answer |
+|---|---|
+| The same request | The first answer, replayed |
+| A different path or body | `409` [`idempotency_key_reused`](/developers/errors#idempotency_key_reused) |
+| The same request while the first is still running | `409` [`idempotency_request_in_progress`](/developers/errors#idempotency_request_in_progress) |
+
+Refusals are replayed too. After a `4xx` other than `429`, use a new key for the next attempt, even if the body is the same. `429` and `5xx` answers aren't kept, so retry those with the same key.
+
+`PUT /api/customer/v1/candidates/external/{external_id}` needs no key. Repeating it gives the same result.
+
+### What to retry
+
+| Answer | Retry? |
+|---|---|
+| No answer, or `5xx` | Yes, with the same `Idempotency-Key` and a growing delay |
+| `429` | Yes, after the number of seconds in `Retry-After` |
+| `409` with `Retry-After` | Yes, after that many seconds |
+| Any other `4xx` | No. Fix the request first |
+
+## Page through lists
+
+Lists return the newest records first:
+
+```json
+{
+  "object": "list",
+  "data": [],
+  "has_more": true,
+  "next_cursor": "eyJ0IjoiMjAyNi0xMi0wMVQxNDowMzoxMS4wMDAwMDBaIiwiaWQiOiI0ZTlmMGExYiJ9"
+}
+```
+
+`limit` sets the page size, from 1 to 100. The default is 25. While `has_more` is `true`, ask for the next page with `cursor` set to `next_cursor`, and keep the other parameters the same. Don't build or change a cursor yourself.
+
+A check's references are the exception. They always come in one page, oldest first.
+
+## Poll for changes
+
+`GET /api/customer/v1/reference_checks` and `GET /api/customer/v1/candidates` take `updated_since`, an ISO 8601 time. A check counts as updated when its status or progress changes, so one request tells you about every check that moved:
+
+```bash
+curl "$VITAY_API/api/customer/v1/reference_checks?updated_since=2026-12-01T14:00:00Z&limit=100" \
+  -H "Authorization: Bearer $VITAY_API_KEY"
+```
+
+<Steps>
+  <Step title="Note the time">
+    Save the current time before you send the first request.
+  </Step>
+  <Step title="Read every page">
+    Follow `next_cursor` until `has_more` is `false`, and save each check by its `id`.
+  </Step>
+  <Step title="Use the saved time next">
+    Next time, send the time from the first step as `updated_since`. Go back a minute further to be safe. You may see a check twice, so make saving it repeatable.
+  </Step>
+</Steps>
+
+Every few minutes is enough for most integrations. One list request is better than one request per check.
+
+To be told when something happens instead, use [outbound webhooks](/integrations/webhooks) as the signal and read the details from the API. Webhooks aren't retried, so keep polling as a backup.
+
+## Rate limits
+
+| Limit | Requests per minute, per key |
+|---|---|
+| Live key | 600 |
+| Sandbox key | 120 |
+| PDF reports, also counted above | 20 |
+
+Answers carry `RateLimit-Limit`, `RateLimit-Remaining` and `RateLimit-Reset` (the seconds until the count starts over). Over the limit, the answer is a `429` [`rate_limited`](/developers/errors#rate_limited) with `Retry-After` in seconds.
+
+## Store your own ids
+
+- `external_id` on a candidate is your id for them, up to 64 characters. Write a slash in it as `%2F` in the URL.
+- `metadata` on candidates and reference checks holds up to 50 values of your own, such as a job or application id. Keys can be 40 characters and values 500. Values must be text, so send `"42"` and not `42`.
+
+On a candidate, the metadata you send is merged with what is there. Send a key as `null` to remove it.
+
+Fields Vitay doesn't know are refused with a `400`, so a misspelt name never goes unnoticed.
+
+## Find a request again
+
+Every answer has a `Request-Id` header, and errors repeat it as `request_id`. Log it, and include it when you write to [hello@vitay.io](mailto:hello@vitay.io).
+
+## Related articles
+
+<CardGroup cols={2}>
+  <Card title="Errors" icon="triangle-exclamation" href="/developers/errors" />
+  <Card title="Reference check lifecycle" icon="diagram-project" href="/developers/reference-checks" />
+</CardGroup>
+
+{/* source: api app/controllers/concerns/api/platform/{idempotency,cursor_pagination}.rb; api app/models/api_idempotency_key.rb; api app/services/public_api/rate_limit.rb; api config/initializers/rack_attack.rb; api app/validators/api_metadata_validator.rb; api app/services/public_api/candidate_upsert.rb; api app/services/reference_checks/completion_refresh.rb */}

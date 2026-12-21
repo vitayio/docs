@@ -226,5 +226,29 @@
       "selector": ".settings-developers > .card:first-child"
     },
     "confidence": "medium"
+  },
+  {
+    "id": "developers-api-keys-card",
+    "article": "developers/quickstart",
+    "alt": "The API keys card on the Developers tab with the New API key form open",
+    "app": "configuration",
+    "as": "root",
+    "path": "/settings/developers",
+    "needs": "Vitay API switched on for the firm in the admin panel (the card is hidden otherwise). Don't submit the form: a created key would show in the image.",
+    "steps": [
+      {
+        "waitFor": ".api-keys [data-test=\"api-keys-create\"]"
+      },
+      {
+        "click": ".api-keys [data-test=\"api-keys-create\"]"
+      },
+      {
+        "waitFor": "#api-key-form"
+      }
+    ],
+    "capture": {
+      "selector": ".api-keys"
+    },
+    "confidence": "medium"
   }
 ]

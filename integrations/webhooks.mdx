@@ -3,7 +3,7 @@ title: "Outbound webhooks"
 description: "Point Vitay at an HTTPS endpoint and it will POST a JSON payload whenever a reference is added, a reference or a reference request is completed, or a reference is declined."
 ---
 
-Give Vitay one URL on the **Developers** tab and it sends a JSON `POST` to that URL as each reference event happens, so your systems can react without polling the Vitay API.
+Give Vitay one URL on the **Developers** tab and it sends a JSON `POST` to that URL as each reference event happens, so your systems can react right away.
 
 <Note>
   You need the root recruiter role to open the Configuration area. Each account has one webhook URL, and every event type goes to it.
@@ -29,12 +29,12 @@ Give Vitay one URL on the **Developers** tab and it sends a JSON `POST` to that 
 
 | `event` | `type` | Sent when |
 |---|---|---|
-| `created` | `Reference` | A reference is added to a candidate by a recruiter, or through the API or an integration. |
-| `completed` | `ReferenceRequest` | The candidate submits their list of references on the public form. |
-| `completed` | `Reference` | A reference provider submits the reference form. |
+| `created` | `RecruiterReference` | A reference is added to a candidate by a recruiter, or through the API or an integration. |
+| `completed` | `RecruiterRequest` | The candidate submits their list of references on the public form. |
+| `completed` | `RecruiterReference` | A reference provider submits the reference form. |
 | `declined` | `Decline` | A reference provider declines. Only possible if declining is enabled in [Reference settings](/account-configuration/reference-settings). |
 
-Both completion events use `completed`, so check `type` to tell them apart. References the candidate adds on the public form don't produce `created` events; that submission sends the `completed` `ReferenceRequest` event instead.
+Both completion events use `completed`, so check `type` to tell them apart. References the candidate adds on the public form don't produce `created` events; that submission sends the `completed` `RecruiterRequest` event instead.
 
 ## Payload
 
@@ -43,24 +43,30 @@ Every delivery has the same envelope:
 ```json
 {
   "event": "completed",
-  "type": "Reference",
+  "type": "RecruiterReference",
   "id": "8f6b2f2e-1f1f-4c62-9a1b-4a8f6b0d5e21",
   "data": { }
 }
 ```
 
 - `event`: `created`, `completed`, or `declined`.
-- `type`: `Reference`, `ReferenceRequest`, or `Decline`.
+- `type`: `RecruiterReference` (a reference), `RecruiterRequest` (a reference request), or `Decline`.
 - `id`: the record's UUID, repeated at the top level so you can route without reading `data`.
 - `data`: the record and its stored fields.
 
 | `type` | Fields in `data` include |
 |---|---|
-| `Reference` | `id`, `first_name`, `last_name`, `email`, `phone`, `title`, `company_name`, `relationship`, `status`, `filled_at`, `candidate_id`, `question_set_id`, `requested_by_id`, `created_at`, `updated_at` |
-| `ReferenceRequest` | `id`, `request_type`, `language`, `filled_at`, `is_active`, `candidate_id`, `question_set_id`, `requested_by_id`, `created_at`, `updated_at` |
+| `RecruiterReference` | `id`, `first_name`, `last_name`, `email`, `phone`, `title`, `company_name`, `relationship`, `status`, `filled_at`, `candidate_id`, `question_set_id`, `requested_by_id`, `created_at`, `updated_at` |
+| `RecruiterRequest` | `id`, `language`, `filled_at`, `is_active`, `candidate_id`, `question_set_id`, `requested_by_id`, `created_at`, `updated_at` |
 | `Decline` | `id`, `comment`, `is_declined`, `identifiable_type`, `identifiable_id` (the declined reference), `created_at`, `updated_at` |
 
-Answers aren't included. Treat the webhook as a signal and fetch the completed report from the Vitay API when you need the content.
+Use `filled_at` to tell whether a reference has answered. Its `status` is about leads, not about the reference form.
+
+Answers aren't included. Treat the webhook as a signal and read the results from the [Vitay API](/developers/overview):
+
+- `RecruiterReference`: `GET /api/customer/v1/references/{id}`, with the event's `id`.
+- `RecruiterRequest`: `GET /api/customer/v1/reference_checks/{id}`, with the event's `id`.
+- `Decline`: `GET /api/customer/v1/references/{id}`, with the `identifiable_id` in `data`.
 
 ## Delivery and security
 
@@ -86,7 +92,7 @@ The **DMARC Protection** card on the same tab is about email authentication, not
     Check that the switch is on, that the field said **Saved** after you typed, and that the URL starts with `http://` or `https://`. Then confirm the event you're waiting for: adding a reference yourself sends `created`, not `completed`.
   </Accordion>
   <Accordion title="We missed some events">
-    Deliveries aren't retried, so events sent while your endpoint was unavailable are gone. Read the affected records from the API to catch up.
+    Deliveries aren't retried, so events sent while your endpoint was unavailable are gone. To catch up, ask the API for the [checks that changed](/developers/requests#poll-for-changes) since your endpoint went down.
   </Accordion>
   <Accordion title="Can we send different events to different URLs?">
     No. One URL receives every event type. Route on `event` and `type` in your handler.
@@ -99,10 +105,10 @@ The **DMARC Protection** card on the same tab is about email authentication, not
 ## Related articles
 
 <CardGroup cols={2}>
+  <Card title="Build with Vitay" icon="code" href="/developers/overview" />
   <Card title="Integrations overview" icon="plug" href="/integrations/overview" />
   <Card title="Email sender settings" icon="envelope" href="/account-configuration/email-sender-settings" />
   <Card title="Reference settings" icon="list-check" href="/account-configuration/reference-settings" />
-  <Card title="Firm configuration and security settings" icon="gear" href="/account-configuration/firm-configuration" />
 </CardGroup>
 
-{/* source: app projects/configuration/src/app/protected/settings/developers/settings.developers.component.html + i18n SETTINGS.DEVELOPERS.*; api app/services/external_services/webhooks/events.rb (envelope, 10 s timeout, X-Vitay-Webhook-Secret, no retry); api app/models/setting.rb + app/controllers/api/v3/settings_controller.rb (webhook_secret, API-only); api app/controllers/api/v1/references_controller.rb, api/v3/references_controller.rb, api/v1/reference_requests_controller.rb, api/v1/references/declines_controller.rb (event call sites) */}
+{/* source: app projects/configuration/src/app/protected/settings/developers/settings.developers.component.html + i18n SETTINGS.DEVELOPERS.*; api app/services/external_services/webhooks/events.rb (envelope, 10 s timeout, X-Vitay-Webhook-Secret, no retry); api app/models/setting.rb + app/controllers/api/v3/settings_controller.rb (webhook_secret, API-only); api app/controllers/api/v1/references_controller.rb, api/v3/references_controller.rb, api/api/customer/v1/reference_requests_controller.rb, api/api/customer/v1/references/declines_controller.rb (event call sites) */}

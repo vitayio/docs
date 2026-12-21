@@ -1,0 +1,242 @@
+---
+title: "Errors"
+description: "Every error code the Vitay API returns, what causes it, and how to fix the request."
+---
+
+Errors are [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457) problem details, sent as `application/problem+json`:
+
+```json
+{
+  "type": "https://help.vitay.io/developers/errors#validation_failed",
+  "title": "Unprocessable Content",
+  "status": 422,
+  "code": "validation_failed",
+  "detail": "Fix these fields and retry: minimum_references.",
+  "request_id": "9d4e5f6a-7b8c-4d9e-9f0a-1b2c3d4e5f01",
+  "errors": [
+    {
+      "field": "minimum_references",
+      "code": "invalid",
+      "message": "minimum_references must be a whole number from 1 to 10"
+    }
+  ]
+}
+```
+
+Branch on `code`, which doesn't change. `detail` says how to fix the request and its wording may change. `type` links to the code on this page. Include `request_id` when you write to [hello@vitay.io](mailto:hello@vitay.io).
+
+## 400: the request can't be read
+
+### invalid_parameter
+
+A query parameter or a body field has a value the endpoint can't use, or a name it doesn't know. `errors` names the field and `detail` says what it takes. Check the spelling first: unknown fields are refused, not ignored.
+
+### parameter_missing
+
+A required parameter is absent. `detail` names it.
+
+### invalid_json
+
+The body isn't valid JSON. Send a JSON object with `Content-Type: application/json`.
+
+### invalid_idempotency_key
+
+The `Idempotency-Key` header is longer than 255 characters. Use a UUID.
+
+## 401: the key isn't accepted
+
+### invalid_api_key
+
+No key arrived, or the key can't be used. The answer is the same for every cause, so that nobody can probe for valid keys. Check these in order:
+
+1. The header is `Authorization: Bearer vitay_sk_…` or `X-Api-Key: vitay_sk_…`, with the whole key.
+2. The [base URL](/developers/authentication#regions) matches the region in the key.
+3. The key isn't **Revoked** or **Expired** on the **API keys** card.
+4. Your server's address is in the key's allowed IP addresses, if it has any.
+
+## 403: the key may not do this
+
+### missing_scope
+
+The key doesn't have the [scope](/developers/authentication#scopes) the operation needs, which `detail` names. A key's scopes can't be changed, so create a new key with **Full integration**. For `recruiters:write`, also tick **Also add and deactivate users** on the new key.
+
+### api_not_enabled
+
+The API is turned off for the account. Write to [hello@vitay.io](mailto:hello@vitay.io) to turn it on. A sandbox key follows its live account.
+
+### account_deactivated
+
+The Vitay account is deactivated. Write to [hello@vitay.io](mailto:hello@vitay.io).
+
+### acting_recruiter_inactive
+
+The user the key acts as is no longer active in the account. Reading still works, writing doesn't. Create a key that acts as an active user, then revoke this one.
+
+### sandbox_only
+
+`simulate` only works with a sandbox key. With a live key, the candidate and the references answer for themselves.
+
+### live_only
+
+A sandbox key can't add or deactivate users, because the users of a sandbox are the real people who work with it. Use a live key.
+
+### forbidden
+
+The key may not do this, for a reason none of the other codes covers. Send the `request_id` to [hello@vitay.io](mailto:hello@vitay.io).
+
+## 404: nothing there
+
+### not_found
+
+The account has no record with that id. Records of other accounts, and records in the recycle bin, answer the same way. A live key can't see sandbox records, or the other way round.
+
+### route_not_found
+
+No endpoint answers this method and path. Check both against the API reference. Paths start with `/api/customer/v1/`.
+
+## 409: the request conflicts with the current state
+
+A `409` is kept for its `Idempotency-Key`. Use a new one for the next attempt, except after `idempotency_request_in_progress`.
+
+### email_conflict
+
+Another candidate in the account already uses this email. Nothing was changed. `existing_candidate_id` names that candidate: use it as `candidate_id`, or send a different email.
+
+### phone_conflict
+
+Another candidate already uses this phone number, and the account blocks duplicate candidates. `existing_candidate_id` names that candidate: use it as `candidate_id`, or send a different phone number.
+
+### candidate_deactivated
+
+A candidate in the recycle bin already uses this `external_id`, email or phone number. A recruiter can restore them from the **Recycle Bin** in Vitay. Otherwise send a different value.
+
+### question_set_locked
+
+A recruiter locked this question set in Vitay so that nobody changes it by accident. Unlock it there (**Configuration > Question sets**), then retry.
+
+### question_set_is_default
+
+This is the question set checks get when they name none, so it can't be deleted. Make another set the account's default in Vitay first.
+
+### recruiter_deactivated
+
+This person is a deactivated user of the account, so they can't be added again. Bring them back with `PATCH /api/customer/v1/recruiters/{id}` and `"active": true`. The `detail` gives the path with their id.
+
+### recruiter_in_other_accounts
+
+Only with `deactivate_login=true`. This person also uses a Vitay account that isn't yours or one of your sub-accounts, so you can't switch off their login. Send the `DELETE` again without `deactivate_login` to remove them from this account only. See [Manage users](/developers/users#deactivate-or-reactivate-a-user).
+
+### recruiter_is_admin
+
+An Admin can't be deactivated or reactivated through the API. Do it in Vitay, under **Configuration > Users**.
+
+### recruiter_is_key_user
+
+This is the user your API key acts as, so deactivating them would stop the key. Deactivate them in Vitay, or with a key that acts as someone else.
+
+### reference_check_completed
+
+The check is completed, so it can't be cancelled. No action is needed.
+
+### not_awaiting_candidate
+
+Reminders, `candidate_submits` and `candidate_unresponsive` only work while the check is `awaiting_candidate`. Read the check to see its current [status](/developers/reference-checks#statuses).
+
+### reminders_disabled
+
+Reminders are turned off for this candidate, or for the reference you are reminding, in Vitay. A recruiter can turn them back on in the candidate's **Reminders** tab.
+
+### reminder_limit_reached
+
+The candidate or reference already had 10 reminders, the most they can have. Contact them another way. For a candidate, you can also cancel the check and start a new one.
+
+### reminder_too_soon
+
+A reminder went out less than 12 hours ago. `retry_after` is the time the next one can go, and the `Retry-After` header is the same in seconds. Send a new `Idempotency-Key` then.
+
+### reference_already_answered
+
+The reference completed or declined its form, so it can't be changed or reminded. You can still remove it with `DELETE /api/customer/v1/references/{id}`. If you are simulating, leave `reference_id` out to use the next reference waiting.
+
+### reference_pending_review
+
+The account reviews references before Vitay contacts them, and nobody has approved this one yet. A recruiter approves it in Vitay.
+
+### reference_email_bounced
+
+The last email to the reference bounced. Correct the email with `PATCH /api/customer/v1/references/{id}`, then send the reminder again.
+
+### reference_unreachable
+
+The reference has no email, and the account sends no reminders by text. Add an email with `PATCH /api/customer/v1/references/{id}`.
+
+### candidate_email_bounced
+
+The last email to the candidate bounced. Correct the email with `PUT /api/customer/v1/candidates/external/{external_id}`, then send the reminder again.
+
+### candidate_unreachable
+
+The candidate has no email or phone number to send the reminder to. Add one, then try again.
+
+### report_not_ready
+
+No reference has completed yet, so there is nothing to report. Wait until the check's `progress.completed` is above 0.
+
+### idempotency_key_reused
+
+This `Idempotency-Key` was used for a different request in the last 24 hours. Send a new key.
+
+### idempotency_request_in_progress
+
+The first request with this `Idempotency-Key` is still running. Send the same request with the same key after the `Retry-After` delay to get its answer.
+
+### not_latest_reference_check
+
+Sandbox only. The candidate has a newer check, and references submitted now belong to that one. `detail` gives its id. Simulate on it instead.
+
+### no_reminders
+
+Sandbox only. `candidate_unresponsive` needs a check with automatic reminders, and this one has none. Turn automatic reminders on in the sandbox account, then start a new check.
+
+### reference_check_cancelled
+
+Sandbox only. The check is cancelled, so its references can't answer. Start a new check.
+
+### no_open_reference
+
+Sandbox only. No reference of this check is waiting. Simulate `candidate_submits` first, or list the references to see where they stand.
+
+## 422: a value isn't acceptable
+
+### validation_failed
+
+The request is well formed but one or more values aren't. `errors` has an entry for each, with `field`, `code` and `message`. A field of an inline candidate is named `candidate.email`, and a metadata key `metadata.your_key`. Nothing was saved.
+
+Common causes:
+
+- `sandbox_contact`: the sandbox only takes [reserved contacts](/developers/authentication#sandbox).
+- `candidate` with `unreachable`: the candidate has no email or phone number.
+- `question_set_id` with `blank`: the account has several question sets and no default, so name one.
+- `phone` with `invalid`: use the international format, for example `+14155550123`.
+
+## 429: too many requests
+
+### rate_limited
+
+The key went over a [rate limit](/developers/requests#rate-limits): all requests, or PDF reports. `detail` says which. Wait for the number of seconds in `Retry-After`, then send the request again.
+
+## 500: something failed at Vitay
+
+### internal_error
+
+The request failed on Vitay's side. Retry it with the same `Idempotency-Key` and a growing delay. If it keeps failing, send the `request_id` to [hello@vitay.io](mailto:hello@vitay.io).
+
+## Related articles
+
+<CardGroup cols={2}>
+  <Card title="Retries, lists and limits" icon="rotate" href="/developers/requests" />
+  <Card title="Authentication, keys and regions" icon="key" href="/developers/authentication" />
+</CardGroup>
+
+{/* The API links every error to #<code> on this page (ERRORS_DOC_URL), so each heading must be exactly the code. `node scripts/check-error-anchors.mjs` checks that.
+source: api app/controllers/api/platform/*.rb (render_problem); api app/controllers/concerns/api/platform/idempotency.rb; api app/services/public_api/candidate_upsert.rb; api app/services/sandbox/simulator.rb; api config/initializers/rack_attack.rb; openapi/v1.yaml x-problem-codes */}

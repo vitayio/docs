@@ -15,7 +15,7 @@ Many forms have a **Candidate employment date** section with a **Start date** an
 
 <Steps>
   <Step title="Pick the start month and year">
-    Click or tap **Start date**. Depending on your browser you get a month picker or a field you can type into. If you see a plain text box, type the year and month, for example `2023-04`.
+    Click or tap **Start date**. Depending on your browser you get a month picker or a field you can type into. If you see a plain text box (Firefox and Safari on a computer), type the month and the four-digit year, for example `04/2023`.
   </Step>
   <Step title="Pick the end month and year, or tick Present">
     Fill in **End date** the same way. If the job is still ongoing, tick **Present** under it instead. The end date is then no longer needed.
@@ -24,7 +24,7 @@ Many forms have a **Candidate employment date** section with a **Start date** an
 
 ![The Start date and End date fields with the Present checkbox on a reference card of the reference request form](/images/screens/date-fields-employment-dates.png)
 
-The end date can't be earlier than the start date. If you pick one that is, the field goes back to what it was before.
+The end date can't be earlier than the start date. If it is, the form shows **The end date can't be before the start date.** and won't submit until you change one of them.
 
 Some recruiting teams only accept references who worked with the candidate recently, for example within the last 3 years. When that rule is on, the form says so above the dates, and an end date that's too old shows **This end date is too far in the past for the firm's policy.** If you haven't worked together in that time, contact the recruiter. Their email is in the message you received.
 
@@ -41,8 +41,8 @@ The reference form can also include date questions:
   <Accordion title="I can't find the month or year I need in the picker">
     Pickers usually open on the current month. Use the arrows or the month and year headings in the picker to go back, or click into the field and type the date if your browser allows it.
   </Accordion>
-  <Accordion title="The end date keeps jumping back">
-    The date you picked is before the start date, or older than the recruiting team allows. Change the start date first, then set the end date again.
+  <Accordion title="The form won't accept the date I typed">
+    The field shows **(use MM/YYYY)** when it can't read what you typed. Use the month as a number, a slash and all four digits of the year, for example `04/2023`. A short year such as `04/23` or a full date isn't accepted.
   </Accordion>
   <Accordion title="The form says a date is required but I filled it in">
     Click into the field, pick the month and year again, then click somewhere else on the page. On a **From** and **To** question, moving **From** to after **To** clears **To**, so check it again.
@@ -60,4 +60,4 @@ The reference form can also include date questions:
   <Card title="The link in my email isn't working" icon="link-slash" href="/reference-providers/link-not-working" />
 </CardGroup>
 
-{/* source: app projects/references/src/app/public/reference-requests/reference-requests.component.{html,ts} and public/references/references.component.{html,ts} (type="month" start/end with [min], isCurrent COMMON.CURRENT "Present", setDateInputValue revert, endDateRestrictionValidator, END_DATE_RESTRICTION.*; type="date" FORMS.LABELS.SELECT_DATE; DateRange FORMS.LABELS.FROM/TO, month_only, setDateRangeValue, DateRangeValidator.Complete) */}
+{/* source: app projects/references/src/app/public/reference-requests/reference-requests.component.{html,ts} and public/references/references.component.{html,ts} (type="month" start/end with [min], isCurrent COMMON.CURRENT "Present", src/app/shared/directives/month-input.directive.ts, src/app/shared/helpers/date-input.helper.ts, endDateNotBeforeStartValidator, endDateRestrictionValidator, END_DATE_RESTRICTION.*; type="date" FORMS.LABELS.SELECT_DATE; DateRange FORMS.LABELS.FROM/TO, month_only, setDateRangeValue, DateRangeValidator.Complete) */}

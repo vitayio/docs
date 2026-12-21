@@ -1,0 +1,83 @@
+---
+title: "Manage users"
+description: "List the account's users, add one by email, and deactivate or reactivate them with an API key."
+---
+
+The API calls an account's users **recruiters**. You need them in two places: a reference check comes from one (`recruiter_email`), and a candidate is assigned to one (`assigned_recruiter_email`). You can also keep the account's users in step with your own system.
+
+## Read users
+
+These requests need the `recruiters:read` scope.
+
+- `GET /api/customer/v1/recruiters` lists the account's users, deactivated ones included. Add `email` to find one person.
+- `GET /api/customer/v1/recruiters/{id}` returns one user.
+
+Each user has a `role` (the name of their role in Vitay), `admin` (whether they are an Admin), `active` (whether they are a user of this account) and `login_active` (whether they can sign in to Vitay at all).
+
+## Add a user
+
+`POST /api/customer/v1/recruiters` adds a user. It needs the `recruiters:write` scope and a live key.
+
+<Warning>
+  No key has `recruiters:write` unless you ask for it. When you [create the key](/developers/authentication#create-a-key), choose **Full integration** and **Live**, then tick **Also add and deactivate users**. A user the key adds keeps their login after the key is revoked.
+</Warning>
+
+```bash
+curl -X POST "$VITAY_API/api/customer/v1/recruiters" \
+  -H "Authorization: Bearer $VITAY_API_KEY" \
+  -H "Content-Type: application/json" \
+  -H "Idempotency-Key: $(uuidgen)" \
+  -d '{ "email": "alan@yourcompany.com", "first_name": "Alan", "last_name": "Turing" }'
+```
+
+What happens depends on who the person is:
+
+| The person | What Vitay does | Answer |
+|---|---|---|
+| Is new to Vitay | Creates their account and emails them their sign-in details | `201`, `created: true` |
+| Already has a Vitay account | Adds them with that account. Their name stays as they set it, and they get no email | `201`, `created: true` |
+| Is already an active user of the account | Nothing | `200`, `created: false` |
+| Is a deactivated user of the account | Nothing | `409` [`recruiter_deactivated`](/developers/errors#recruiter_deactivated) |
+
+Send `"send_invite": false` to add someone new without the email. They can then use **Forgot password** on the sign-in page to set a password.
+
+<Note>
+  A user added through the API always gets the **Recruiter** role. Change a role in Vitay, under **Configuration > Users**. The API doesn't change roles, names or emails.
+</Note>
+
+## Deactivate or reactivate a user
+
+These requests need the `recruiters:write` scope and a live key.
+
+A person has one Vitay login, which serves every Vitay account they belong to. So there are two ways to deactivate a user:
+
+| What you want | Request | Result |
+|---|---|---|
+| Remove them from this account | `DELETE /api/customer/v1/recruiters/{id}` | `active: false`, `login_active: true`. They are signed out of this account and keep any other account they use. |
+| Stop them signing in to Vitay at all | `DELETE /api/customer/v1/recruiters/{id}?deactivate_login=true` | `active: false`, `login_active: false`. |
+
+Either way their candidates and reference checks stay, and the user is still listed.
+
+`PATCH /api/customer/v1/recruiters/{id}` with `{ "active": false }` removes them from this account, like `DELETE` without `deactivate_login`. With `{ "active": true }` it brings a deactivated user back with the role they had, and switches their login back on if it was off.
+
+Some users can't be deactivated through the API:
+
+- An Admin. The answer is [`recruiter_is_admin`](/developers/errors#recruiter_is_admin).
+- The user your API key acts as, because the key would stop working. The answer is [`recruiter_is_key_user`](/developers/errors#recruiter_is_key_user).
+- With `deactivate_login` only: someone who also uses a Vitay account outside yours and its sub-accounts. The answer is [`recruiter_in_other_accounts`](/developers/errors#recruiter_in_other_accounts). Remove them from this account instead.
+
+<Note>
+  Removing a user on the **Users** page in Vitay switches off their login too, like `deactivate_login=true`.
+</Note>
+
+## Sandbox keys
+
+A sandbox key can read users but not add or deactivate them: the answer is [`live_only`](/developers/errors#live_only). The users of a sandbox are the real people who work with it, so there is nobody fictional to add.
+
+## Related articles
+
+- [Authentication](/developers/authentication)
+- [Add and manage users](/account-configuration/manage-users)
+- [Errors](/developers/errors)
+
+{/* source: api app/controllers/api/platform/recruiters_controller.rb; api app/services/public_api/recruiter_writer.rb; api app/services/public_api/recruiter_presenter.rb; api app/models/recruiter.rb soft_delete */}

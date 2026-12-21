@@ -33,7 +33,7 @@ The **Configuration** tab holds firm-wide settings: session and password rules, 
 
 ![The Require passwords update card with its switch and the Password expiry (days) field](/images/screens/firm-configuration-password-expiry.png)
 
-A locked user sees "Account locked. Please contact your company's Admin User" when they try to sign in. Unlock them from **Users** in the Configuration area (see [Manage users](/account-configuration/manage-users)).
+A user locked for inactivity stays locked until someone unlocks them, even though the sign-in page tells them to try again in 30 minutes. Unlock them from **Users** in the Configuration area (see [Manage users](/account-configuration/manage-users)).
 
 Multi-factor authentication is turned on per user, not on this tab (see [MFA and login options](/getting-started/mfa-and-login-options)). To require MFA for your whole team, contact Vitay support. Once it is on, every member with an authenticator app, email codes or a phone number on file is asked for a code at sign-in; members with none of these can still sign in. Single sign-on has its own **SSO** tab (see [SSO with SAML](/security-it/sso-saml)).
 
@@ -66,6 +66,7 @@ See [Candidate statuses and comments](/candidates-reference-requests/candidate-s
 | Setting | What it does | Default |
 |---|---|---|
 | **Candidate email required** | Makes the candidate's email mandatory when adding a candidate or sending a quick request. | On |
+| **Block duplicate candidates** | Refuses a candidate whose email or phone number another candidate in this account already uses, when adding, editing or importing. Candidates in the Recycle Bin count too. Candidates that come in from an ATS integration aren't checked. | On, unless candidate emails were already optional when the setting was introduced |
 | **Phone numbers validity** | Checks candidate, reference and employer phone numbers when they are saved and rejects numbers that can't be dialled ("is not a valid phone number"). | On |
 
 Reference contact settings (**Reference email required**, work and mobile phone rules, **Allow duplicate references**) are on the **References** tab. See [Reference settings](/account-configuration/reference-settings).
@@ -85,7 +86,7 @@ Reference contact settings (**Reference email required**, work and mobile phone 
     Check the **IDLE** switch and the **IDLE timeout** value. The timeout counts minutes without clicks, scrolls or key presses in Vitay, so a tab left open in the background logs out once it runs out.
   </Accordion>
   <Accordion title="A recruiter says their account is locked">
-    Either they hit the failed sign-in limit, or **Lock inactive users** locked them after a month without signing in. A root recruiter can unlock them from **Users** in the Configuration area.
+    Either they had 10 failed sign-in attempts, which locks the account for 30 minutes, or **Lock inactive users** locked them after a month without signing in. They can reset their password to get back in, or a root recruiter can unlock them from **Users** in the Configuration area.
   </Accordion>
   <Accordion title="I typed a banner message but nobody sees it">
     The banner only shows while the **Information banner** switch is on. Check that the status under **Content of the banner** says **Saved**. Text over 255 characters isn't saved (the counter turns red), so shorten it.
