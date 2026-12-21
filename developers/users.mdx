@@ -18,6 +18,10 @@ Each user has a `role` (the name of their role in Vitay), `admin` (whether they 
 
 `POST /api/customer/v1/recruiters` adds a user. It needs the `recruiters:write` scope and a live key.
 
+<Warning>
+  No key has `recruiters:write` unless you ask for it. When you [create the key](/developers/authentication#create-a-key), choose **Full integration** and **Live**, then tick **Also add and deactivate users**. A user the key adds keeps their login after the key is revoked.
+</Warning>
+
 ```bash
 curl -X POST "$VITAY_API/api/customer/v1/recruiters" \
   -H "Authorization: Bearer $VITAY_API_KEY" \

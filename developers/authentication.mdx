@@ -17,6 +17,8 @@ Every request carries an account API key. A key belongs to one account, works in
   </Step>
   <Step title="Choose what the key may do">
     Pick **Full integration** or **Read only** under **Access**, and **Live** or **Sandbox** under **Environment**.
+
+    A key can't add or deactivate users unless you also tick **Also add and deactivate users**. The option appears for a live **Full integration** key and is off by default.
   </Step>
   <Step title="Choose who it acts as">
     Candidates and checks created with the key are added by the user in **Acts as**. Leave it empty for the account's main contact.
@@ -71,7 +73,7 @@ Each operation in the API reference names the scope it needs. A key without it g
 | `question_sets:read` | List question sets and read their questions | Yes | Yes |
 | `question_sets:write` | Create, change and delete question sets and their questions | Yes | No |
 | `recruiters:read` | Read the account's users | Yes | Yes |
-| `recruiters:write` | Add, deactivate and reactivate users | Yes | No |
+| `recruiters:write` | Add, deactivate and reactivate users | Only with **Also add and deactivate users** | No |
 
 `GET /api/customer/v1/me` may also list `events:read` and `webhooks:manage`. No endpoint uses them yet.
 

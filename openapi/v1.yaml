@@ -1494,7 +1494,6 @@ paths:
                     - question_sets:read
                     - question_sets:write
                     - recruiters:read
-                    - recruiters:write
                     - events:read
                     - webhooks:manage
                     expires_at: '2027-12-01T14:00:00Z'
@@ -1529,7 +1528,6 @@ paths:
                     - question_sets:read
                     - question_sets:write
                     - recruiters:read
-                    - recruiters:write
                     - events:read
                     - webhooks:manage
                     expires_at: '2027-12-01T14:00:00Z'
@@ -3197,7 +3195,8 @@ paths:
           `200`.
 
         A sandbox key gets a 403 `live_only`: the members of a sandbox are the real people who use it. Requires the
-        `recruiters:write` scope.
+        `recruiters:write` scope, which neither access preset includes: tick "Add and deactivate users" when you create
+        the key.
       responses:
         '200':
           description: They already were an active user of the account; nothing changed
@@ -3560,7 +3559,8 @@ paths:
         email are their own, and roles are changed in Vitay. An Admin, and the user the key acts as, are refused.
 
         A sandbox key gets a 403 `live_only`: the members of a sandbox are the real people who use it. Requires the
-        `recruiters:write` scope.
+        `recruiters:write` scope, which neither access preset includes: tick "Add and deactivate users" when you create
+        the key.
       parameters: []
       responses:
         '200':
@@ -3781,7 +3781,8 @@ paths:
         deactivated changes nothing. An Admin, and the user the key acts as, are refused.
 
         A sandbox key gets a 403 `live_only`: the members of a sandbox are the real people who use it. Requires the
-        `recruiters:write` scope.
+        `recruiters:write` scope, which neither access preset includes: tick "Add and deactivate users" when you create
+        the key.
       responses:
         '200':
           description: The deactivated user
