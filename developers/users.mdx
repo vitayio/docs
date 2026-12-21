@@ -12,7 +12,7 @@ These requests need the `recruiters:read` scope.
 - `GET /api/customer/v1/recruiters` lists the account's users, deactivated ones included. Add `email` to find one person.
 - `GET /api/customer/v1/recruiters/{id}` returns one user.
 
-Each user has a `role` (the name of their role in Vitay), `admin` (whether they are an Admin) and `active`.
+Each user has a `role` (the name of their role in Vitay), `admin` (whether they are an Admin), `active` (whether they are a user of this account) and `login_active` (whether they can sign in to Vitay at all).
 
 ## Add a user
 
@@ -49,17 +49,26 @@ Send `"send_invite": false` to add someone new without the email. They can then 
 
 These requests need the `recruiters:write` scope and a live key.
 
-- `DELETE /api/customer/v1/recruiters/{id}` deactivates a user. They are signed out and can no longer sign in. Their candidates and reference checks stay, and the user is still listed with `active: false`.
-- `PATCH /api/customer/v1/recruiters/{id}` with `{ "active": true }` brings a deactivated user back with the role they had. `{ "active": false }` deactivates, like `DELETE`.
+A person has one Vitay login, which serves every Vitay account they belong to. So there are two ways to deactivate a user:
 
-Two users can't be deactivated through the API:
+| What you want | Request | Result |
+|---|---|---|
+| Remove them from this account | `DELETE /api/customer/v1/recruiters/{id}` | `active: false`, `login_active: true`. They are signed out of this account and keep any other account they use. |
+| Stop them signing in to Vitay at all | `DELETE /api/customer/v1/recruiters/{id}?deactivate_login=true` | `active: false`, `login_active: false`. |
+
+Either way their candidates and reference checks stay, and the user is still listed.
+
+`PATCH /api/customer/v1/recruiters/{id}` with `{ "active": false }` removes them from this account, like `DELETE` without `deactivate_login`. With `{ "active": true }` it brings a deactivated user back with the role they had, and switches their login back on if it was off.
+
+Some users can't be deactivated through the API:
 
 - An Admin. The answer is [`recruiter_is_admin`](/developers/errors#recruiter_is_admin).
 - The user your API key acts as, because the key would stop working. The answer is [`recruiter_is_key_user`](/developers/errors#recruiter_is_key_user).
+- With `deactivate_login` only: someone who also uses a Vitay account outside yours and its sub-accounts. The answer is [`recruiter_in_other_accounts`](/developers/errors#recruiter_in_other_accounts). Remove them from this account instead.
 
-<Warning>
-  A deactivated user can't sign in to Vitay at all, including to another Vitay account they belong to.
-</Warning>
+<Note>
+  Removing a user on the **Users** page in Vitay switches off their login too, like `deactivate_login=true`.
+</Note>
 
 ## Sandbox keys
 

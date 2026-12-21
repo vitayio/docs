@@ -3117,6 +3117,7 @@ paths:
                       role: Admin
                       admin: true
                       active: true
+                      login_active: true
                       created_at: '2026-12-01T14:03:11Z'
                     has_more: false
                     next_cursor:
@@ -3195,8 +3196,8 @@ paths:
           `200`.
 
         A sandbox key gets a 403 `live_only`: the members of a sandbox are the real people who use it. Requires the
-        `recruiters:write` scope, which neither access preset includes: tick "Add and deactivate users" when you create
-        the key.
+        `recruiters:write` scope, which neither access preset includes: tick "Also add and deactivate users" when you
+        create the key.
       responses:
         '200':
           description: They already were an active user of the account; nothing changed
@@ -3230,6 +3231,7 @@ paths:
                     role: Recruiter
                     admin: false
                     active: true
+                    login_active: true
                     created_at: '2026-12-01T14:03:11Z'
                     created: false
               schema:
@@ -3266,6 +3268,7 @@ paths:
                     role: Recruiter
                     admin: false
                     active: true
+                    login_active: true
                     created_at: '2026-12-01T14:03:11Z'
                     created: true
               schema:
@@ -3493,6 +3496,7 @@ paths:
                     role: Admin
                     admin: true
                     active: true
+                    login_active: true
                     created_at: '2026-12-01T14:03:11Z'
               schema:
                 "$ref": "#/components/schemas/Recruiter"
@@ -3554,13 +3558,14 @@ paths:
       - apiKeyHeader:
         - recruiters:write
       description: |
-        `active: false` deactivates the user, as `DELETE` does. `active: true` brings a deactivated user back: they can
-        sign in again, with the role they had. Nothing else about a user can be changed through the API: their name and
-        email are their own, and roles are changed in Vitay. An Admin, and the user the key acts as, are refused.
+        `active: false` deactivates the user in this account, as `DELETE` without `deactivate_login` does: their login
+        is left alone. `active: true` brings a deactivated user back with the role they had, and switches their login
+        back on if it was off. Nothing else about a user can be changed through the API: their name and email are their
+        own, and roles are changed in Vitay. An Admin, and the user the key acts as, are refused.
 
         A sandbox key gets a 403 `live_only`: the members of a sandbox are the real people who use it. Requires the
-        `recruiters:write` scope, which neither access preset includes: tick "Add and deactivate users" when you create
-        the key.
+        `recruiters:write` scope, which neither access preset includes: tick "Also add and deactivate users" when you
+        create the key.
       parameters: []
       responses:
         '200':
@@ -3579,6 +3584,7 @@ paths:
                     role: Recruiter
                     admin: false
                     active: true
+                    login_active: true
                     created_at: '2026-12-01T14:03:11Z'
               schema:
                 "$ref": "#/components/schemas/Recruiter"
@@ -3775,14 +3781,29 @@ paths:
       - apiKeyHeader:
         - recruiters:write
       description: |
-        Deactivates the user, as removing them on the Users page of Vitay does: they are signed out and can no longer
-        sign in. Nothing is erased: their candidates and reference checks stay, they are still listed with
+        Deactivates the user **in this account**: they are signed out of it and can no longer open it. Their Vitay
+        login is left alone (`login_active` stays `true`), so they keep any other account they use.
+
+        Add `deactivate_login=true` to switch off the person's login as well, as removing them on the Users page of
+        Vitay does: they can no longer sign in to Vitay at all. That is refused with `recruiter_in_other_accounts` for
+        someone who also uses an account outside yours and its sub-accounts.
+
+        Nothing is erased either way: their candidates and reference checks stay, they are still listed with
         `active: false`, and `PATCH` with `active: true` brings them back. Deactivating a user who is already
         deactivated changes nothing. An Admin, and the user the key acts as, are refused.
 
         A sandbox key gets a 403 `live_only`: the members of a sandbox are the real people who use it. Requires the
-        `recruiters:write` scope, which neither access preset includes: tick "Add and deactivate users" when you create
-        the key.
+        `recruiters:write` scope, which neither access preset includes: tick "Also add and deactivate users" when you
+        create the key.
+      parameters:
+      - name: deactivate_login
+        in: query
+        required: false
+        schema:
+          type: boolean
+          default: false
+        description: Also switch off the person's Vitay login, for every account they
+          belong to.
       responses:
         '200':
           description: The deactivated user
@@ -3800,6 +3821,20 @@ paths:
                     role: Recruiter
                     admin: false
                     active: false
+                    login_active: true
+                    created_at: '2026-12-01T14:03:11Z'
+                login_off:
+                  value:
+                    object: recruiter
+                    id: 3d8e9f0a-1b2c-4d3e-9f4a-5b6c7d8e9f02
+                    name: Alan Turing
+                    email: alan@example.com
+                    first_name: Alan
+                    last_name: Turing
+                    role: Recruiter
+                    admin: false
+                    active: false
+                    login_active: false
                     created_at: '2026-12-01T14:03:11Z'
               schema:
                 "$ref": "#/components/schemas/Recruiter"
@@ -3852,9 +3887,11 @@ paths:
 
             - `recruiter_is_admin`: An Admin can't be deactivated through the API. Do it in Vitay: Configuration > Users.
             - `recruiter_is_key_user`: This is the user this API key acts as, so the key would stop working. Deactivate them in Vitay, or with a key that acts as someone else. Do it in Vitay: Configuration > Users.
+            - `recruiter_in_other_accounts`: With `deactivate_login` only. This person also uses a Vitay account that isn't yours, so their login can't be switched off from here. Deactivate them in this account only: leave out `deactivate_login`.
           x-problem-codes:
           - recruiter_is_admin
           - recruiter_is_key_user
+          - recruiter_in_other_accounts
           headers:
             Request-Id:
               "$ref": "#/components/headers/RequestId"
@@ -3889,6 +3926,18 @@ paths:
                     detail: 'This is the user this API key acts as, so the key would
                       stop working. Deactivate them in Vitay, or with a key that acts
                       as someone else. Do it in Vitay: Configuration > Users.'
+                    request_id: 9d4e5f6a-7b8c-4d9e-9f0a-1b2c3d4e5f01
+                recruiter_in_other_accounts:
+                  summary: recruiter_in_other_accounts
+                  value:
+                    type: https://help.vitay.io/developers/errors#recruiter_in_other_accounts
+                    title: Conflict
+                    status: 409
+                    code: recruiter_in_other_accounts
+                    detail: 'With `deactivate_login` only. This person also uses a
+                      Vitay account that isn''t yours, so their login can''t be switched
+                      off from here. Deactivate them in this account only: leave out
+                      `deactivate_login`.'
                     request_id: 9d4e5f6a-7b8c-4d9e-9f0a-1b2c3d4e5f01
         '429':
           "$ref": "#/components/responses/RateLimited"
@@ -8635,6 +8684,7 @@ components:
       - role
       - admin
       - active
+      - login_active
       - created_at
       properties:
         object:
@@ -8677,8 +8727,13 @@ components:
             the API.
         active:
           type: boolean
-          description: Deactivated users are listed too, but a check can't come from
-            them.
+          description: Whether they are a user of this account. Deactivated users
+            are listed too, but a check can't come from them.
+        login_active:
+          type: boolean
+          description: Whether the person can sign in to Vitay at all. One login serves
+            every account a person belongs to, so it stays `true` for a user deactivated
+            in this account only.
         created_at:
           type: string
           format: date-time
@@ -8722,6 +8777,7 @@ components:
       - role
       - admin
       - active
+      - login_active
       - created_at
       - created
       properties:
@@ -8765,8 +8821,13 @@ components:
             the API.
         active:
           type: boolean
-          description: Deactivated users are listed too, but a check can't come from
-            them.
+          description: Whether they are a user of this account. Deactivated users
+            are listed too, but a check can't come from them.
+        login_active:
+          type: boolean
+          description: Whether the person can sign in to Vitay at all. One login serves
+            every account a person belongs to, so it stays `true` for a user deactivated
+            in this account only.
         created_at:
           type: string
           format: date-time
@@ -8800,15 +8861,15 @@ components:
             `true`.'
     RecruiterUpdateInput:
       type: object
-      description: Whether the user is active. Nothing else about a user can be changed
-        through the API.
+      description: Whether the user is active in this account. Nothing else about
+        a user can be changed through the API.
       required:
       - active
       properties:
         active:
           type: boolean
-          description: "`false` deactivates the user, `true` brings a deactivated
-            user back."
+          description: "`false` deactivates the user in this account, `true` brings
+            a deactivated user back."
     SimulateInput:
       type: object
       description: The action, and the fields it takes. A field the action doesn't

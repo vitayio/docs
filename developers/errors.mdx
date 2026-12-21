@@ -122,6 +122,10 @@ This is the question set checks get when they name none, so it can't be deleted.
 
 This person is a deactivated user of the account, so they can't be added again. Bring them back with `PATCH /api/customer/v1/recruiters/{id}` and `"active": true`. The `detail` gives the path with their id.
 
+### recruiter_in_other_accounts
+
+Only with `deactivate_login=true`. This person also uses a Vitay account that isn't yours or one of your sub-accounts, so you can't switch off their login. Send the `DELETE` again without `deactivate_login` to remove them from this account only. See [Manage users](/developers/users#deactivate-or-reactivate-a-user).
+
 ### recruiter_is_admin
 
 An Admin can't be deactivated or reactivated through the API. Do it in Vitay, under **Configuration > Users**.
