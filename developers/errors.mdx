@@ -88,7 +88,7 @@ The account has no record with that id. Records of other accounts, and records i
 
 ### route_not_found
 
-No endpoint answers this method and path. Check both against the API reference. Paths start with `/v1/`.
+No endpoint answers this method and path. Check both against the API reference. Paths start with `/api/customer/v1/`.
 
 ## 409: the request conflicts with the current state
 
@@ -136,7 +136,7 @@ A reminder went out less than 12 hours ago. `retry_after` is the time the next o
 
 ### reference_already_answered
 
-The reference completed or declined its form, so it can't be changed or reminded. You can still remove it with `DELETE /v1/references/{id}`. If you are simulating, leave `reference_id` out to use the next reference waiting.
+The reference completed or declined its form, so it can't be changed or reminded. You can still remove it with `DELETE /api/customer/v1/references/{id}`. If you are simulating, leave `reference_id` out to use the next reference waiting.
 
 ### reference_pending_review
 
@@ -144,15 +144,15 @@ The account reviews references before Vitay contacts them, and nobody has approv
 
 ### reference_email_bounced
 
-The last email to the reference bounced. Correct the email with `PATCH /v1/references/{id}`, then send the reminder again.
+The last email to the reference bounced. Correct the email with `PATCH /api/customer/v1/references/{id}`, then send the reminder again.
 
 ### reference_unreachable
 
-The reference has no email, and the account sends no reminders by text. Add an email with `PATCH /v1/references/{id}`.
+The reference has no email, and the account sends no reminders by text. Add an email with `PATCH /api/customer/v1/references/{id}`.
 
 ### candidate_email_bounced
 
-The last email to the candidate bounced. Correct the email with `PUT /v1/candidates/external/{external_id}`, then send the reminder again.
+The last email to the candidate bounced. Correct the email with `PUT /api/customer/v1/candidates/external/{external_id}`, then send the reminder again.
 
 ### candidate_unreachable
 

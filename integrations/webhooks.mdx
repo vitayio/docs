@@ -64,9 +64,9 @@ Use `filled_at` to tell whether a reference has answered. Its `status` is about 
 
 Answers aren't included. Treat the webhook as a signal and read the results from the [Vitay API](/developers/overview):
 
-- `RecruiterReference`: `GET /v1/references/{id}`, with the event's `id`.
-- `RecruiterRequest`: `GET /v1/reference_checks/{id}`, with the event's `id`.
-- `Decline`: `GET /v1/references/{id}`, with the `identifiable_id` in `data`.
+- `RecruiterReference`: `GET /api/customer/v1/references/{id}`, with the event's `id`.
+- `RecruiterRequest`: `GET /api/customer/v1/reference_checks/{id}`, with the event's `id`.
+- `Decline`: `GET /api/customer/v1/references/{id}`, with the `identifiable_id` in `data`.
 
 ## Delivery and security
 
@@ -111,4 +111,4 @@ The **DMARC Protection** card on the same tab is about email authentication, not
   <Card title="Reference settings" icon="list-check" href="/account-configuration/reference-settings" />
 </CardGroup>
 
-{/* source: app projects/configuration/src/app/protected/settings/developers/settings.developers.component.html + i18n SETTINGS.DEVELOPERS.*; api app/services/external_services/webhooks/events.rb (envelope, 10 s timeout, X-Vitay-Webhook-Secret, no retry); api app/models/setting.rb + app/controllers/api/v3/settings_controller.rb (webhook_secret, API-only); api app/controllers/api/v1/references_controller.rb, api/v3/references_controller.rb, api/v1/reference_requests_controller.rb, api/v1/references/declines_controller.rb (event call sites) */}
+{/* source: app projects/configuration/src/app/protected/settings/developers/settings.developers.component.html + i18n SETTINGS.DEVELOPERS.*; api app/services/external_services/webhooks/events.rb (envelope, 10 s timeout, X-Vitay-Webhook-Secret, no retry); api app/models/setting.rb + app/controllers/api/v3/settings_controller.rb (webhook_secret, API-only); api app/controllers/api/v1/references_controller.rb, api/v3/references_controller.rb, api/api/customer/v1/reference_requests_controller.rb, api/api/customer/v1/references/declines_controller.rb (event call sites) */}

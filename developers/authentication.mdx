@@ -34,7 +34,7 @@ A key expires one year after it is created, and an account can have 10 active ke
 ## Send the key
 
 ```bash
-curl "https://api.vitay.io/v1/me" \
+curl "https://api.vitay.io/api/customer/v1/me" \
   -H "Authorization: Bearer $VITAY_API_KEY"
 ```
 
@@ -52,7 +52,7 @@ An account lives in one region, and its keys name it: `vitay_sk_<live|sandbox>_<
 | `_ca_` | `https://api.vitay.ca` |
 | `_uk_` | `https://api.vitay.co.uk` |
 
-`GET /v1/me` returns the base URL as `api_base_url`.
+`GET /api/customer/v1/me` returns the base URL as `api_base_url`.
 
 ## Scopes
 
@@ -72,7 +72,7 @@ Each operation in the API reference names the scope it needs. A key without it g
 | `question_sets:write` | Create, change and delete question sets and their questions | Yes | No |
 | `recruiters:read` | List the account's users | Yes | Yes |
 
-`GET /v1/me` may also list `events:read` and `webhooks:manage`. No endpoint uses them yet.
+`GET /api/customer/v1/me` may also list `events:read` and `webhooks:manage`. No endpoint uses them yet.
 
 A key reads results in full. The report privacy settings in Vitay apply to the PDF report, not to JSON, so treat the JSON as confidential.
 
@@ -87,7 +87,7 @@ It only takes contacts that can't belong to anyone:
 
 Sandbox checks carry a `candidate_form_url` and sandbox references a `form_url`. Open them to see the forms your candidates and their references will see.
 
-`POST /v1/sandbox/reference_checks/{id}/simulate` fills those forms in for you:
+`POST /api/customer/v1/sandbox/reference_checks/{id}/simulate` fills those forms in for you:
 
 | `action` | What happens | Other fields |
 |---|---|---|

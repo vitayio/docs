@@ -7,7 +7,7 @@ A reference check is one request to a candidate. Vitay invites the candidate to 
 
 ## Start a check
 
-`POST /v1/reference_checks` takes the candidate in one of two ways:
+`POST /api/customer/v1/reference_checks` takes the candidate in one of two ways:
 
 - `candidate`: the candidate's details with your `external_id`. Vitay creates the candidate, or updates the one that already has this `external_id`. The key needs the `candidates:write` scope as well.
 - `candidate_id`: the Vitay id of a candidate that already exists.
@@ -71,7 +71,7 @@ If `sent_at` is null on an `awaiting_candidate` check, the invitation couldn't b
 }
 ```
 
-`GET /v1/reference_checks/{id}/references` returns the references themselves, oldest first. Each has its own `status`:
+`GET /api/customer/v1/reference_checks/{id}/references` returns the references themselves, oldest first. Each has its own `status`:
 
 | Reference `status` | Meaning |
 |---|---|
@@ -84,29 +84,29 @@ In `progress`, `pending` counts both `contacted` and `pending` references.
 
 ## Remind or cancel
 
-- `POST /v1/reference_checks/{id}/remind` reminds the candidate now. It works only while the check is `awaiting_candidate`, at most 10 times per check and 12 hours apart. Vitay's automatic reminders count toward both limits.
-- `POST /v1/reference_checks/{id}/cancel` stops the reminders to the candidate and closes their form. References already contacted can still answer. Cancelling twice is safe. A completed check can't be cancelled.
+- `POST /api/customer/v1/reference_checks/{id}/remind` reminds the candidate now. It works only while the check is `awaiting_candidate`, at most 10 times per check and 12 hours apart. Vitay's automatic reminders count toward both limits.
+- `POST /api/customer/v1/reference_checks/{id}/cancel` stops the reminders to the candidate and closes their form. References already contacted can still answer. Cancelling twice is safe. A completed check can't be cancelled.
 
 ## Add or change a reference yourself
 
 If you already know who to ask, you don't have to wait for the candidate. These requests need the `references:write` scope.
 
-- `POST /v1/candidates/{id}/references` adds a reference. **Vitay contacts them straight away**, unless the account reviews references first: then the reference is `pending` until a recruiter approves it in Vitay.
-- `PATCH /v1/references/{id}` changes the fields you send. A new email or phone gets the reminders that are still to come. To contact the new address now, send a reminder.
-- `POST /v1/references/{id}/remind` reminds a `contacted` reference, with the same limits as for a candidate.
-- `DELETE /v1/references/{id}` removes a reference, with its answers if it gave any.
+- `POST /api/customer/v1/candidates/{id}/references` adds a reference. **Vitay contacts them straight away**, unless the account reviews references first: then the reference is `pending` until a recruiter approves it in Vitay.
+- `PATCH /api/customer/v1/references/{id}` changes the fields you send. A new email or phone gets the reminders that are still to come. To contact the new address now, send a reminder.
+- `POST /api/customer/v1/references/{id}/remind` reminds a `contacted` reference, with the same limits as for a candidate.
+- `DELETE /api/customer/v1/references/{id}` removes a reference, with its answers if it gave any.
 
 A reference you add counts toward the candidate's latest check. If the candidate has no check, its `reference_check_id` is null. A reference that already answered can be removed, but not changed or reminded.
 
-The reference is asked the `question_set_id` you send. Without one, Vitay uses the relationship's own question set, then the check's, then the account's default. `GET /v1/question_sets/{id}` shows the questions in a set.
+The reference is asked the `question_set_id` you send. Without one, Vitay uses the relationship's own question set, then the check's, then the account's default. `GET /api/customer/v1/question_sets/{id}` shows the questions in a set.
 
 ## Manage question sets
 
 These requests need the `question_sets:write` scope.
 
-- `POST /v1/question_sets` creates a set, with its questions if you send them. Nothing is created if one question is wrong.
-- `PATCH /v1/question_sets/{id}` renames a set. `DELETE` takes it out of the lists; checks already sent keep their questions.
-- `POST /v1/question_sets/{id}/questions` adds a question. `PATCH` and `DELETE` on `/v1/question_sets/{id}/questions/{question_id}` change, move or remove one.
+- `POST /api/customer/v1/question_sets` creates a set, with its questions if you send them. Nothing is created if one question is wrong.
+- `PATCH /api/customer/v1/question_sets/{id}` renames a set. `DELETE` takes it out of the lists; checks already sent keep their questions.
+- `POST /api/customer/v1/question_sets/{id}/questions` adds a question. `PATCH` and `DELETE` on `/api/customer/v1/question_sets/{id}/questions/{question_id}` change, move or remove one.
 
 What a question takes depends on its `type`. Choice questions (`options`, `radio`, `checkbox`, `ranking`) need two or more `options`. A `matrix` needs its rows in `options` and its scale in `columns`. A set holds its questions once per language, and `position` orders a question among those of its language.
 
@@ -116,9 +116,9 @@ A set that a recruiter locked in Vitay answers [`question_set_locked`](/develope
 
 | Request | Returns |
 |---|---|
-| `GET /v1/reference_checks/{id}/report` | The references of one check |
-| `GET /v1/candidates/{id}/report` | Every completed reference of the candidate, across all their checks |
-| `GET /v1/references/{id}` | One reference with its answers |
+| `GET /api/customer/v1/reference_checks/{id}/report` | The references of one check |
+| `GET /api/customer/v1/candidates/{id}/report` | Every completed reference of the candidate, across all their checks |
+| `GET /api/customer/v1/references/{id}` | One reference with its answers |
 
 Both reports come as JSON, or as the PDF you would download from Vitay if you send `Accept: application/pdf` or add `.pdf` to the path. They are available as soon as one reference has completed. Before that, the answer is a `409` [`report_not_ready`](/developers/errors#report_not_ready).
 
@@ -138,7 +138,7 @@ Answers are written by people outside your company. If you pass them to an AI mo
 
 ## Correct an answer
 
-`PATCH /v1/references/{reference_id}/answers/{answer_id}` corrects what a reference answered, as a recruiter can in Vitay. It needs the `answers:write` scope. Each answer of a reference carries its `id`.
+`PATCH /api/customer/v1/references/{reference_id}/answers/{answer_id}` corrects what a reference answered, as a recruiter can in Vitay. It needs the `answers:write` scope. Each answer of a reference carries its `id`.
 
 - Send `value` to rewrite a `text` answer.
 - Send `comment` to rewrite the comment on any other answer.
@@ -147,7 +147,7 @@ A rating, a choice or a date stays what the reference gave, and the scores don't
 
 ## Delete a candidate
 
-`DELETE /v1/candidates/{id}` moves the candidate to the recycle bin with their checks and references, and the API stops returning them. It needs the `candidates:write` scope. Nothing is erased: a recruiter can restore the candidate from the **Recycle Bin** in Vitay. Until then their `external_id` and email stay taken, and sending them again answers [`candidate_deactivated`](/developers/errors#candidate_deactivated).
+`DELETE /api/customer/v1/candidates/{id}` moves the candidate to the recycle bin with their checks and references, and the API stops returning them. It needs the `candidates:write` scope. Nothing is erased: a recruiter can restore the candidate from the **Recycle Bin** in Vitay. Until then their `external_id` and email stay taken, and sending them again answers [`candidate_deactivated`](/developers/errors#candidate_deactivated).
 
 To stop Vitay from contacting the candidate, cancel the check first.
 

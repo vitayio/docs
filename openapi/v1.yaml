@@ -11,26 +11,26 @@ info:
 
     ## Start here
 
-    1. `GET /v1/me` checks your key: its account, region, environment and scopes.
-    2. `PUT /v1/candidates/external/{external_id}` creates or updates the candidate under your own id.
-    3. `POST /v1/reference_checks` starts a check. Vitay emails or texts the candidate for their references.
-    4. Poll `GET /v1/reference_checks/{id}` (or the list with `updated_since`) until `status` is `completed`,
+    1. `GET /api/customer/v1/me` checks your key: its account, region, environment and scopes.
+    2. `PUT /api/customer/v1/candidates/external/{external_id}` creates or updates the candidate under your own id.
+    3. `POST /api/customer/v1/reference_checks` starts a check. Vitay emails or texts the candidate for their references.
+    4. Poll `GET /api/customer/v1/reference_checks/{id}` (or the list with `updated_since`) until `status` is `completed`,
        or `cancelled` (a recruiter can cancel a check in Vitay). `progress` counts the references
        requested, completed, declined and pending.
-    5. Read the results: `GET /v1/reference_checks/{id}/references`, or `GET /v1/reference_checks/{id}/report`
+    5. Read the results: `GET /api/customer/v1/reference_checks/{id}/references`, or `GET /api/customer/v1/reference_checks/{id}/report`
        as JSON or as the PDF the Vitay app makes (`Accept: application/pdf`).
 
-    Already know who to ask? `POST /v1/candidates/{id}/references` adds a reference yourself, without waiting
+    Already know who to ask? `POST /api/customer/v1/candidates/{id}/references` adds a reference yourself, without waiting
     for the candidate, and Vitay contacts it at once.
 
-    Try it all first with a sandbox key: `POST /v1/sandbox/reference_checks/{id}/simulate` plays the
+    Try it all first with a sandbox key: `POST /api/customer/v1/sandbox/reference_checks/{id}/simulate` plays the
     candidate and the references, and nothing is sent to anyone.
 
     ## Regions
 
     Each account lives in one region, and its keys name it: `vitay_sk_<live|sandbox>_<us|ca|uk>_…`.
     Use the matching base URL: `us` → `https://api.vitay.io`, `ca` → `https://api.vitay.ca`,
-    `uk` → `https://api.vitay.co.uk`. `GET /v1/me` returns it as `api_base_url`.
+    `uk` → `https://api.vitay.co.uk`. `GET /api/customer/v1/me` returns it as `api_base_url`.
 
     ## Authentication
 
@@ -60,7 +60,7 @@ info:
 
     Send an `Idempotency-Key` header (a UUID) with every POST. A retry with the same key and body
     within 24 hours gets the first answer again instead of acting twice; the same key with a different
-    body is refused (`idempotency_key_reused`). `PUT /v1/candidates/external/{external_id}` is
+    body is refused (`idempotency_key_reused`). `PUT /api/customer/v1/candidates/external/{external_id}` is
     idempotent by design.
 
     ## Lists
@@ -81,9 +81,9 @@ info:
 
     ## Versioning
 
-    `/v1` only changes in ways that keep working clients working: new endpoints, new optional
+    `/api/customer/v1` only changes in ways that keep working clients working: new endpoints, new optional
     fields, new fields in answers. Read answers tolerantly, since fields are added over time.
-    This document is served at `GET /v1/openapi.json`, without a key: fetch it again to see what
+    This document is served at `GET /api/customer/v1/openapi.json`, without a key: fetch it again to see what
     was added.
   contact:
     name: Vitay support
@@ -100,7 +100,8 @@ security:
 - apiKeyHeader: []
 tags:
 - name: Account
-  description: Who the API key is. Call `GET /v1/me` first to check a key.
+  description: Who the API key is. Call `GET /api/customer/v1/me` first to check a
+    key.
 - name: Candidates
   description: The people reference checks are about, addressed by Vitay id or by
     your own id (`external_id`).
@@ -123,7 +124,7 @@ tags:
 - name: Meta
   description: This document.
 paths:
-  "/v1/candidates":
+  "/api/customer/v1/candidates":
     get:
       summary: List candidates
       tags:
@@ -230,7 +231,7 @@ paths:
           "$ref": "#/components/responses/RateLimited"
         '500':
           "$ref": "#/components/responses/InternalError"
-  "/v1/candidates/external/{external_id}":
+  "/api/customer/v1/candidates/external/{external_id}":
     parameters:
     - name: external_id
       in: path
@@ -295,7 +296,7 @@ paths:
           description: |-
             No candidate has this external_id in this account
 
-            - `not_found`: No candidate with external_id ats-404 in this account. Create it with PUT /v1/candidates/external/ats-404.
+            - `not_found`: No candidate with external_id ats-404 in this account. Create it with PUT /api/customer/v1/candidates/external/ats-404.
           x-problem-codes:
           - not_found
           headers:
@@ -320,7 +321,7 @@ paths:
                     status: 404
                     code: not_found
                     detail: No candidate with external_id ats-404 in this account.
-                      Create it with PUT /v1/candidates/external/ats-404.
+                      Create it with PUT /api/customer/v1/candidates/external/ats-404.
                     request_id: 9d4e5f6a-7b8c-4d9e-9f0a-1b2c3d4e5f01
         '429':
           "$ref": "#/components/responses/RateLimited"
@@ -473,8 +474,8 @@ paths:
           description: |-
             Another candidate holds the email, the phone or the external_id
 
-            - `email_conflict`: Another candidate in this account (4e9f0a1b-2c3d-4e4f-8a5b-6c7d8e9f0a01) already uses grace@example.com. Read it with GET /v1/candidates/4e9f0a1b-2c3d-4e4f-8a5b-6c7d8e9f0a01, or send a different email for this external_id.
-            - `phone_conflict`: Another candidate in this account (4e9f0a1b-2c3d-4e4f-8a5b-6c7d8e9f0a01) already uses +14155550123. Read it with GET /v1/candidates/4e9f0a1b-2c3d-4e4f-8a5b-6c7d8e9f0a01, or send a different phone for this external_id.
+            - `email_conflict`: Another candidate in this account (4e9f0a1b-2c3d-4e4f-8a5b-6c7d8e9f0a01) already uses grace@example.com. Read it with GET /api/customer/v1/candidates/4e9f0a1b-2c3d-4e4f-8a5b-6c7d8e9f0a01, or send a different email for this external_id.
+            - `phone_conflict`: Another candidate in this account (4e9f0a1b-2c3d-4e4f-8a5b-6c7d8e9f0a01) already uses +14155550123. Read it with GET /api/customer/v1/candidates/4e9f0a1b-2c3d-4e4f-8a5b-6c7d8e9f0a01, or send a different phone for this external_id.
             - `candidate_deactivated`: A deactivated candidate in this account (4e9f0a1b-2c3d-4e4f-8a5b-6c7d8e9f0a01) already uses external_id ats-123. Restore it in Vitay (Candidates > Recycle bin) and retry, or send a different value.
           x-problem-codes:
           - email_conflict
@@ -502,7 +503,7 @@ paths:
                     status: 409
                     code: email_conflict
                     detail: Another candidate in this account (4e9f0a1b-2c3d-4e4f-8a5b-6c7d8e9f0a01)
-                      already uses grace@example.com. Read it with GET /v1/candidates/4e9f0a1b-2c3d-4e4f-8a5b-6c7d8e9f0a01,
+                      already uses grace@example.com. Read it with GET /api/customer/v1/candidates/4e9f0a1b-2c3d-4e4f-8a5b-6c7d8e9f0a01,
                       or send a different email for this external_id.
                     request_id: 9d4e5f6a-7b8c-4d9e-9f0a-1b2c3d4e5f01
                     errors:
@@ -518,7 +519,7 @@ paths:
                     status: 409
                     code: phone_conflict
                     detail: Another candidate in this account (4e9f0a1b-2c3d-4e4f-8a5b-6c7d8e9f0a01)
-                      already uses +14155550123. Read it with GET /v1/candidates/4e9f0a1b-2c3d-4e4f-8a5b-6c7d8e9f0a01,
+                      already uses +14155550123. Read it with GET /api/customer/v1/candidates/4e9f0a1b-2c3d-4e4f-8a5b-6c7d8e9f0a01,
                       or send a different phone for this external_id.
                     request_id: 9d4e5f6a-7b8c-4d9e-9f0a-1b2c3d4e5f01
                     errors:
@@ -605,7 +606,7 @@ paths:
                   metadata:
                     ats_application_id:
         required: true
-  "/v1/candidates/{candidate_id}/references":
+  "/api/customer/v1/candidates/{candidate_id}/references":
     parameters:
     - name: candidate_id
       in: path
@@ -1068,7 +1069,7 @@ paths:
                   job_title: Programmer
                   start_date: '2020-03-02'
         required: true
-  "/v1/candidates/{candidate_id}/report":
+  "/api/customer/v1/candidates/{candidate_id}/report":
     parameters:
     - name: candidate_id
       in: path
@@ -1250,7 +1251,7 @@ paths:
           description: |-
             No reference has completed yet
 
-            - `report_not_ready`: No reference has completed for this candidate yet. Poll GET /v1/reference_checks?candidate_id=4e9f0a1b-2c3d-4e4f-8a5b-6c7d8e9f0a01 until a check's progress.completed is above 0.
+            - `report_not_ready`: No reference has completed for this candidate yet. Poll GET /api/customer/v1/reference_checks?candidate_id=4e9f0a1b-2c3d-4e4f-8a5b-6c7d8e9f0a01 until a check's progress.completed is above 0.
           x-problem-codes:
           - report_not_ready
           headers:
@@ -1275,14 +1276,14 @@ paths:
                     status: 409
                     code: report_not_ready
                     detail: No reference has completed for this candidate yet. Poll
-                      GET /v1/reference_checks?candidate_id=4e9f0a1b-2c3d-4e4f-8a5b-6c7d8e9f0a01
+                      GET /api/customer/v1/reference_checks?candidate_id=4e9f0a1b-2c3d-4e4f-8a5b-6c7d8e9f0a01
                       until a check's progress.completed is above 0.
                     request_id: 9d4e5f6a-7b8c-4d9e-9f0a-1b2c3d4e5f01
         '429':
           "$ref": "#/components/responses/RateLimited"
         '500':
           "$ref": "#/components/responses/InternalError"
-  "/v1/candidates/{id}":
+  "/api/customer/v1/candidates/{id}":
     parameters:
     - name: id
       in: path
@@ -1390,7 +1391,7 @@ paths:
         Moves the candidate to the account's recycle bin, with its reference checks and references: the API no longer
         returns them. Nothing is erased, and a recruiter can restore the candidate in Vitay (Candidates > Recycle bin).
         Until then its `external_id` and email stay taken: sending them again answers `candidate_deactivated`. Cancel a
-        check first (`POST /v1/reference_checks/{id}/cancel`) if its references should hear no more from Vitay. Requires
+        check first (`POST /api/customer/v1/reference_checks/{id}/cancel`) if its references should hear no more from Vitay. Requires
         the `candidates:write` scope.
       responses:
         '200':
@@ -1452,7 +1453,7 @@ paths:
           "$ref": "#/components/responses/RateLimited"
         '500':
           "$ref": "#/components/responses/InternalError"
-  "/v1/me":
+  "/api/customer/v1/me":
     get:
       summary: Describe the API key
       tags:
@@ -1561,7 +1562,7 @@ paths:
           "$ref": "#/components/responses/RateLimited"
         '500':
           "$ref": "#/components/responses/InternalError"
-  "/v1/openapi.json":
+  "/api/customer/v1/openapi.json":
     get:
       summary: Get the OpenAPI document
       tags:
@@ -1596,12 +1597,12 @@ paths:
                     - url: https://api.vitay.io
                       description: United States (keys with `_us_`)
                     paths:
-                      "/v1/me":
+                      "/api/customer/v1/me":
                         get:
                           operationId: getMe
               schema:
                 "$ref": "#/components/schemas/OpenApiDocument"
-  "/v1/question_sets":
+  "/api/customer/v1/question_sets":
     get:
       summary: List question sets
       tags:
@@ -1613,7 +1614,7 @@ paths:
       - apiKeyHeader:
         - question_sets:read
       description: |
-        The account's active reference question sets: the ones `POST /v1/reference_checks` accepts as
+        The account's active reference question sets: the ones `POST /api/customer/v1/reference_checks` accepts as
         `question_set_id`. `default` marks the one a check gets when it names none; `languages` says which languages
         each can be sent in. Requires the `question_sets:read` scope.
       parameters:
@@ -1977,7 +1978,7 @@ paths:
                   - question: Would you hire them again?
                     type: text
         required: true
-  "/v1/question_sets/{id}":
+  "/api/customer/v1/question_sets/{id}":
     parameters:
     - name: id
       in: path
@@ -2448,7 +2449,7 @@ paths:
           "$ref": "#/components/responses/RateLimited"
         '500':
           "$ref": "#/components/responses/InternalError"
-  "/v1/question_sets/{question_set_id}/questions":
+  "/api/customer/v1/question_sets/{question_set_id}/questions":
     parameters:
     - name: question_set_id
       in: path
@@ -2741,7 +2742,7 @@ paths:
                   type: text
                   position: 1
         required: true
-  "/v1/question_sets/{question_set_id}/questions/{id}":
+  "/api/customer/v1/question_sets/{question_set_id}/questions/{id}":
     parameters:
     - name: question_set_id
       in: path
@@ -3072,7 +3073,7 @@ paths:
           "$ref": "#/components/responses/RateLimited"
         '500':
           "$ref": "#/components/responses/InternalError"
-  "/v1/recruiters":
+  "/api/customer/v1/recruiters":
     get:
       summary: List recruiters
       tags:
@@ -3167,7 +3168,7 @@ paths:
           "$ref": "#/components/responses/RateLimited"
         '500':
           "$ref": "#/components/responses/InternalError"
-  "/v1/reference_checks":
+  "/api/customer/v1/reference_checks":
     get:
       summary: List reference checks
       tags:
@@ -3323,7 +3324,7 @@ paths:
         from Vitay, in the account's own templates.
 
         Name the candidate with `candidate_id`, or send `candidate` to create or update it by your `external_id` first,
-        as `PUT /v1/candidates/external/{external_id}` does. The candidate needs an email or a phone. If the candidate
+        as `PUT /api/customer/v1/candidates/external/{external_id}` does. The candidate needs an email or a phone. If the candidate
         already has a check going, that check is returned with `created: false` (200) and nothing is sent: a candidate
         has one check at a time.
 
@@ -3523,8 +3524,8 @@ paths:
 
             - `idempotency_key_reused`: This Idempotency-Key was already used for a different request in the last 24 hours. Send a new key for a new request.
             - `idempotency_request_in_progress`: A request with this Idempotency-Key is still being processed. Retry in a moment to get its result.
-            - `email_conflict`: Another candidate in this account (4e9f0a1b-2c3d-4e4f-8a5b-6c7d8e9f0a01) already uses grace@example.com. Read it with GET /v1/candidates/4e9f0a1b-2c3d-4e4f-8a5b-6c7d8e9f0a01, or send a different email for this external_id.
-            - `phone_conflict`: Another candidate in this account (4e9f0a1b-2c3d-4e4f-8a5b-6c7d8e9f0a01) already uses +14155550123. Read it with GET /v1/candidates/4e9f0a1b-2c3d-4e4f-8a5b-6c7d8e9f0a01, or send a different phone for this external_id.
+            - `email_conflict`: Another candidate in this account (4e9f0a1b-2c3d-4e4f-8a5b-6c7d8e9f0a01) already uses grace@example.com. Read it with GET /api/customer/v1/candidates/4e9f0a1b-2c3d-4e4f-8a5b-6c7d8e9f0a01, or send a different email for this external_id.
+            - `phone_conflict`: Another candidate in this account (4e9f0a1b-2c3d-4e4f-8a5b-6c7d8e9f0a01) already uses +14155550123. Read it with GET /api/customer/v1/candidates/4e9f0a1b-2c3d-4e4f-8a5b-6c7d8e9f0a01, or send a different phone for this external_id.
             - `candidate_deactivated`: A deactivated candidate in this account (4e9f0a1b-2c3d-4e4f-8a5b-6c7d8e9f0a01) already uses external_id ats-123. Restore it in Vitay (Candidates > Recycle bin) and retry, or send a different value.
           x-problem-codes:
           - idempotency_key_reused
@@ -3581,7 +3582,7 @@ paths:
                     status: 409
                     code: email_conflict
                     detail: Another candidate in this account (4e9f0a1b-2c3d-4e4f-8a5b-6c7d8e9f0a01)
-                      already uses grace@example.com. Read it with GET /v1/candidates/4e9f0a1b-2c3d-4e4f-8a5b-6c7d8e9f0a01,
+                      already uses grace@example.com. Read it with GET /api/customer/v1/candidates/4e9f0a1b-2c3d-4e4f-8a5b-6c7d8e9f0a01,
                       or send a different email for this external_id.
                     request_id: 9d4e5f6a-7b8c-4d9e-9f0a-1b2c3d4e5f01
                     errors:
@@ -3597,7 +3598,7 @@ paths:
                     status: 409
                     code: phone_conflict
                     detail: Another candidate in this account (4e9f0a1b-2c3d-4e4f-8a5b-6c7d8e9f0a01)
-                      already uses +14155550123. Read it with GET /v1/candidates/4e9f0a1b-2c3d-4e4f-8a5b-6c7d8e9f0a01,
+                      already uses +14155550123. Read it with GET /api/customer/v1/candidates/4e9f0a1b-2c3d-4e4f-8a5b-6c7d8e9f0a01,
                       or send a different phone for this external_id.
                     request_id: 9d4e5f6a-7b8c-4d9e-9f0a-1b2c3d4e5f01
                     errors:
@@ -3685,7 +3686,7 @@ paths:
                   question_set_id: 6a1b2c3d-4e5f-4a6b-8c7d-8e9f0a1b2c01
                   scheduled_for: '2027-01-15'
         required: true
-  "/v1/reference_checks/{id}":
+  "/api/customer/v1/reference_checks/{id}":
     parameters:
     - name: id
       in: path
@@ -3707,7 +3708,7 @@ paths:
       description: |
         A reference check of the account, cancelled ones included, with its status and how far the references are.
         To read the answers once it is `completed`, list its references with
-        `GET /v1/reference_checks/{id}/references` or fetch its report with `GET /v1/reference_checks/{id}/report`.
+        `GET /api/customer/v1/reference_checks/{id}/references` or fetch its report with `GET /api/customer/v1/reference_checks/{id}/report`.
         Requires the `reference_checks:read` scope.
       responses:
         '200':
@@ -3799,7 +3800,7 @@ paths:
           "$ref": "#/components/responses/RateLimited"
         '500':
           "$ref": "#/components/responses/InternalError"
-  "/v1/reference_checks/{id}/cancel":
+  "/api/customer/v1/reference_checks/{id}/cancel":
     parameters:
     - name: id
       in: path
@@ -3822,7 +3823,7 @@ paths:
       - "$ref": "#/components/parameters/IdempotencyKey"
       description: |
         Stops asking the candidate: Vitay sends them no more reminders, and their form closes. References already
-        contacted can still answer; remove one with `DELETE /v1/references/{id}`. Cancelling a cancelled check returns
+        contacted can still answer; remove one with `DELETE /api/customer/v1/references/{id}`. Cancelling a cancelled check returns
         it unchanged, so a retry is safe. A completed check cannot be cancelled. Requires the `reference_checks:write`
         scope.
       responses:
@@ -4014,7 +4015,7 @@ paths:
           "$ref": "#/components/responses/RateLimited"
         '500':
           "$ref": "#/components/responses/InternalError"
-  "/v1/reference_checks/{id}/remind":
+  "/api/customer/v1/reference_checks/{id}/remind":
     parameters:
     - name: id
       in: path
@@ -4171,7 +4172,7 @@ paths:
             - `reminders_disabled`: Reminders are turned off for this candidate in Vitay.
             - `reminder_limit_reached`: This reference check already had 10 reminders, the most it can have.
             - `reminder_too_soon`: A reminder went out less than 12 hours ago. Retry after 2026-12-02T09:41:27Z.
-            - `candidate_email_bounced`: The last email to this candidate bounced. Update the candidate's email with PUT /v1/candidates/external/{external_id} and retry.
+            - `candidate_email_bounced`: The last email to this candidate bounced. Update the candidate's email with PUT /api/customer/v1/candidates/external/{external_id} and retry.
             - `candidate_unreachable`: The candidate has no email or phone to remind them on. Add one, then retry.
             - `idempotency_key_reused`: This Idempotency-Key was already used for a different request in the last 24 hours. Send a new key for a new request.
             - `idempotency_request_in_progress`: A request with this Idempotency-Key is still being processed. Retry in a moment to get its result.
@@ -4254,7 +4255,8 @@ paths:
                     status: 409
                     code: candidate_email_bounced
                     detail: The last email to this candidate bounced. Update the candidate's
-                      email with PUT /v1/candidates/external/{external_id} and retry.
+                      email with PUT /api/customer/v1/candidates/external/{external_id}
+                      and retry.
                     request_id: 9d4e5f6a-7b8c-4d9e-9f0a-1b2c3d4e5f01
                 candidate_unreachable:
                   summary: candidate_unreachable
@@ -4290,7 +4292,7 @@ paths:
           "$ref": "#/components/responses/RateLimited"
         '500':
           "$ref": "#/components/responses/InternalError"
-  "/v1/reference_checks/{reference_check_id}/references":
+  "/api/customer/v1/reference_checks/{reference_check_id}/references":
     parameters:
     - name: reference_check_id
       in: path
@@ -4467,7 +4469,7 @@ paths:
           "$ref": "#/components/responses/RateLimited"
         '500':
           "$ref": "#/components/responses/InternalError"
-  "/v1/reference_checks/{reference_check_id}/report":
+  "/api/customer/v1/reference_checks/{reference_check_id}/report":
     parameters:
     - name: reference_check_id
       in: path
@@ -4648,7 +4650,7 @@ paths:
           description: |-
             No reference of this check has completed yet
 
-            - `report_not_ready`: No reference has completed this reference check yet. Poll GET /v1/reference_checks/5f0a1b2c-3d4e-4f5a-9b6c-7d8e9f0a1b01 until progress.completed is above 0.
+            - `report_not_ready`: No reference has completed this reference check yet. Poll GET /api/customer/v1/reference_checks/5f0a1b2c-3d4e-4f5a-9b6c-7d8e9f0a1b01 until progress.completed is above 0.
           x-problem-codes:
           - report_not_ready
           headers:
@@ -4673,14 +4675,14 @@ paths:
                     status: 409
                     code: report_not_ready
                     detail: No reference has completed this reference check yet. Poll
-                      GET /v1/reference_checks/5f0a1b2c-3d4e-4f5a-9b6c-7d8e9f0a1b01
+                      GET /api/customer/v1/reference_checks/5f0a1b2c-3d4e-4f5a-9b6c-7d8e9f0a1b01
                       until progress.completed is above 0.
                     request_id: 9d4e5f6a-7b8c-4d9e-9f0a-1b2c3d4e5f01
         '429':
           "$ref": "#/components/responses/RateLimited"
         '500':
           "$ref": "#/components/responses/InternalError"
-  "/v1/references/{id}":
+  "/api/customer/v1/references/{id}":
     parameters:
     - name: id
       in: path
@@ -4835,7 +4837,7 @@ paths:
         - references:write
       description: |
         Changes the fields you send and leaves the rest. Changing the `email` or `phone` moves the automatic reminders
-        to the new one; send the request there right away with `POST /v1/references/{id}/remind`. A reference that
+        to the new one; send the request there right away with `POST /api/customer/v1/references/{id}/remind`. A reference that
         already completed or declined can't be changed. Requires the `references:write` scope.
       parameters: []
       responses:
@@ -5124,7 +5126,7 @@ paths:
           "$ref": "#/components/responses/RateLimited"
         '500':
           "$ref": "#/components/responses/InternalError"
-  "/v1/references/{id}/remind":
+  "/api/customer/v1/references/{id}/remind":
     parameters:
     - name: id
       in: path
@@ -5279,7 +5281,7 @@ paths:
             - `reminders_disabled`: Reminders are turned off for this reference or its candidate in Vitay.
             - `reminder_limit_reached`: This reference already had 10 reminders, the most it can have.
             - `reminder_too_soon`: A reminder went out less than 12 hours ago. Retry after 2026-12-04T16:20:05Z.
-            - `reference_email_bounced`: The last email to this reference bounced. Change the reference's email with PATCH /v1/references/{id} and retry.
+            - `reference_email_bounced`: The last email to this reference bounced. Change the reference's email with PATCH /api/customer/v1/references/{id} and retry.
             - `reference_unreachable`: Reminders to this reference have nowhere to go: it has no email, and this account sends no reminders by text. Add an email, then retry.
             - `idempotency_key_reused`: This Idempotency-Key was already used for a different request in the last 24 hours. Send a new key for a new request.
             - `idempotency_request_in_progress`: A request with this Idempotency-Key is still being processed. Retry in a moment to get its result.
@@ -5374,7 +5376,7 @@ paths:
                     status: 409
                     code: reference_email_bounced
                     detail: The last email to this reference bounced. Change the reference's
-                      email with PATCH /v1/references/{id} and retry.
+                      email with PATCH /api/customer/v1/references/{id} and retry.
                     request_id: 9d4e5f6a-7b8c-4d9e-9f0a-1b2c3d4e5f01
                 reference_unreachable:
                   summary: reference_unreachable
@@ -5411,7 +5413,7 @@ paths:
           "$ref": "#/components/responses/RateLimited"
         '500':
           "$ref": "#/components/responses/InternalError"
-  "/v1/references/{reference_id}/answers/{id}":
+  "/api/customer/v1/references/{reference_id}/answers/{id}":
     parameters:
     - name: reference_id
       in: path
@@ -5605,7 +5607,7 @@ paths:
                 value:
                   comment: Always the first to help.
         required: true
-  "/v1/sandbox/reference_checks/{id}/simulate":
+  "/api/customer/v1/sandbox/reference_checks/{id}/simulate":
     parameters:
     - name: id
       in: path
@@ -5628,7 +5630,7 @@ paths:
       - "$ref": "#/components/parameters/IdempotencyKey"
       description: |
         Plays the candidate or a reference on a check of the sandbox account, so a reference check runs end to end
-        without anyone filling in a form: start a check with `POST /v1/reference_checks`, simulate `candidate_submits`,
+        without anyone filling in a form: start a check with `POST /api/customer/v1/reference_checks`, simulate `candidate_submits`,
         then `reference_completes` (or `reference_declines`) for each reference, and read the report. The records are
         written as the real forms write them, so statuses, reports and events follow as they would live. The contacts
         are fictional and nothing is sent to anyone.
@@ -5879,7 +5881,7 @@ paths:
             - `no_reminders`: A candidate becomes unresponsive when the automatic reminders go unanswered, and this check has none. Turn automatic reminders on in the sandbox account, then create a new check.
             - `reference_check_cancelled`: This reference check is cancelled: its references can no longer answer.
             - `reference_already_answered`: This reference already completed or declined its form.
-            - `no_open_reference`: No reference of this check is waiting to answer. Simulate candidate_submits first, or list the references with GET /v1/reference_checks/{id}/references.
+            - `no_open_reference`: No reference of this check is waiting to answer. Simulate candidate_submits first, or list the references with GET /api/customer/v1/reference_checks/{id}/references.
             - `idempotency_key_reused`: This Idempotency-Key was already used for a different request in the last 24 hours. Send a new key for a new request.
             - `idempotency_request_in_progress`: A request with this Idempotency-Key is still being processed. Retry in a moment to get its result.
           x-problem-codes:
@@ -5972,7 +5974,7 @@ paths:
                     status: 409
                     code: no_open_reference
                     detail: No reference of this check is waiting to answer. Simulate
-                      candidate_submits first, or list the references with GET /v1/reference_checks/{id}/references.
+                      candidate_submits first, or list the references with GET /api/customer/v1/reference_checks/{id}/references.
                     request_id: 9d4e5f6a-7b8c-4d9e-9f0a-1b2c3d4e5f01
                 idempotency_key_reused:
                   summary: idempotency_key_reused
@@ -6311,7 +6313,7 @@ components:
           type:
           - string
           - 'null'
-          description: Your id for the candidate, as sent to `PUT /v1/candidates/external/{external_id}`.
+          description: Your id for the candidate, as sent to `PUT /api/customer/v1/candidates/external/{external_id}`.
             Null for a candidate added in Vitay without one.
         first_name:
           type: string
@@ -6541,7 +6543,7 @@ components:
             - `awaiting_candidate`: sent; the candidate hasn't named their references yet.
             - `awaiting_references`: the candidate named them; the references are answering.
             - `completed`: the candidate submitted, and either `progress.minimum` references completed or none is still pending.
-            - `cancelled`: cancelled in Vitay or with `POST /v1/reference_checks/{id}/cancel`.
+            - `cancelled`: cancelled in Vitay or with `POST /api/customer/v1/reference_checks/{id}/cancel`.
           enum:
           - scheduled
           - awaiting_candidate
@@ -6658,9 +6660,9 @@ components:
           format: date-time
         created:
           type: boolean
-          description: 'Only on `POST /v1/reference_checks`: `true` when this request
-            started the check, `false` when the candidate already had one going and
-            that one is returned instead.'
+          description: 'Only on `POST /api/customer/v1/reference_checks`: `true` when
+            this request started the check, `false` when the candidate already had
+            one going and that one is returned instead.'
         candidate_form_url:
           type: string
           description: 'Sandbox keys only: the candidate''s form, so you can fill
@@ -6736,8 +6738,8 @@ components:
         question_set_id:
           type: string
           description: 'An active reference question set of the account with questions
-            in `language` (`GET /v1/question_sets`). Default: the account''s default
-            set, or its only one.'
+            in `language` (`GET /api/customer/v1/question_sets`). Default: the account''s
+            default set, or its only one.'
           format: uuid
         minimum_references:
           type: integer
@@ -6804,8 +6806,8 @@ components:
     InlineCandidate:
       type: object
       description: A candidate to create, or to update if the account has one with
-        this `external_id`, as `PUT /v1/candidates/external/{external_id}` does. Needs
-        the `candidates:write` scope.
+        this `external_id`, as `PUT /api/customer/v1/candidates/external/{external_id}`
+        does. Needs the `candidates:write` scope.
       required:
       - external_id
       properties:
@@ -7069,7 +7071,7 @@ components:
       properties:
         id:
           type: string
-          description: 'Vitay''s id for the answer: `PATCH /v1/references/{reference_id}/answers/{id}`
+          description: 'Vitay''s id for the answer: `PATCH /api/customer/v1/references/{reference_id}/answers/{id}`
             corrects a reference''s answer.'
           format: uuid
         question_id:
@@ -7238,9 +7240,9 @@ components:
         question_set_id:
           type: string
           description: 'What the reference is asked: an active reference question
-            set of the account (`GET /v1/question_sets`). Default: the relationship''s
-            own set if it has one, then the set of the candidate''s reference check,
-            then the account''s default.'
+            set of the account (`GET /api/customer/v1/question_sets`). Default: the
+            relationship''s own set if it has one, then the set of the candidate''s
+            reference check, then the account''s default.'
           format: uuid
         language:
           type: string
@@ -7463,7 +7465,7 @@ components:
           description: Always `question_set`.
         id:
           type: string
-          description: Pass it as `question_set_id` to `POST /v1/reference_checks`.
+          description: Pass it as `question_set_id` to `POST /api/customer/v1/reference_checks`.
           format: uuid
         title:
           type:
@@ -7531,7 +7533,7 @@ components:
           description: Always `question_set`.
         id:
           type: string
-          description: Pass it as `question_set_id` to `POST /v1/reference_checks`.
+          description: Pass it as `question_set_id` to `POST /api/customer/v1/reference_checks`.
           format: uuid
         title:
           type:

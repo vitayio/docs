@@ -39,7 +39,7 @@ Run a complete reference check in seven requests. A sandbox key works in a separ
   </Step>
   <Step title="Check the key">
     ```bash
-    curl "$VITAY_API/v1/me" \
+    curl "$VITAY_API/api/customer/v1/me" \
       -H "Authorization: Bearer $VITAY_API_KEY"
     ```
 
@@ -67,7 +67,7 @@ Run a complete reference check in seven requests. A sandbox key works in a separ
     Send the candidate along with the check. `external_id` is your own id for them, and the email must be a reserved one such as `@example.com`.
 
     ```bash
-    curl -X POST "$VITAY_API/v1/reference_checks" \
+    curl -X POST "$VITAY_API/api/customer/v1/reference_checks" \
       -H "Authorization: Bearer $VITAY_API_KEY" \
       -H "Content-Type: application/json" \
       -H "Idempotency-Key: $(uuidgen)" \
@@ -103,7 +103,7 @@ Run a complete reference check in seven requests. A sandbox key works in a separ
     In a live account the candidate fills in a form. In the sandbox, `simulate` does it for them and names as many references as the check asks for.
 
     ```bash
-    curl -X POST "$VITAY_API/v1/sandbox/reference_checks/$CHECK_ID/simulate" \
+    curl -X POST "$VITAY_API/api/customer/v1/sandbox/reference_checks/$CHECK_ID/simulate" \
       -H "Authorization: Bearer $VITAY_API_KEY" \
       -H "Content-Type: application/json" \
       -d '{ "action": "candidate_submits" }'
@@ -115,7 +115,7 @@ Run a complete reference check in seven requests. A sandbox key works in a separ
     Each call answers for the oldest reference still waiting. Send it twice, once for each reference.
 
     ```bash
-    curl -X POST "$VITAY_API/v1/sandbox/reference_checks/$CHECK_ID/simulate" \
+    curl -X POST "$VITAY_API/api/customer/v1/sandbox/reference_checks/$CHECK_ID/simulate" \
       -H "Authorization: Bearer $VITAY_API_KEY" \
       -H "Content-Type: application/json" \
       -d '{ "action": "reference_completes" }'
@@ -126,12 +126,12 @@ Run a complete reference check in seven requests. A sandbox key works in a separ
   <Step title="Read the report">
     <CodeGroup>
     ```bash JSON
-    curl "$VITAY_API/v1/reference_checks/$CHECK_ID/report" \
+    curl "$VITAY_API/api/customer/v1/reference_checks/$CHECK_ID/report" \
       -H "Authorization: Bearer $VITAY_API_KEY"
     ```
 
     ```bash PDF
-    curl "$VITAY_API/v1/reference_checks/$CHECK_ID/report" \
+    curl "$VITAY_API/api/customer/v1/reference_checks/$CHECK_ID/report" \
       -H "Authorization: Bearer $VITAY_API_KEY" \
       -H "Accept: application/pdf" \
       -o report.pdf
@@ -169,7 +169,7 @@ To see the same check in Vitay, open the sandbox account from the **Sandbox** ro
 
 Create a second key with **Live** under **Environment** and use it in place of the sandbox key. Two things change:
 
-- `POST /v1/reference_checks` emails or texts a real person straight away, unless you send `scheduled_for`.
+- `POST /api/customer/v1/reference_checks` emails or texts a real person straight away, unless you send `scheduled_for`.
 - `simulate` answers `403 sandbox_only`. Follow the check by [polling](/developers/requests#poll-for-changes) instead.
 
 ## Troubleshooting
@@ -185,7 +185,7 @@ Create a second key with **Live** under **Environment** and use it in place of t
     The sandbox only takes [reserved contacts](/developers/authentication#sandbox). Use an `@example.com` address and a phone number like `+12025550123`.
   </Accordion>
   <Accordion title="422 validation_failed on question_set_id">
-    The account has several question sets and no default. List them with `GET /v1/question_sets` and send one as `question_set_id`.
+    The account has several question sets and no default. List them with `GET /api/customer/v1/question_sets` and send one as `question_set_id`.
   </Accordion>
   <Accordion title="The check comes back with created: false">
     The candidate already has an open check, so Vitay returned that one. Cancel it, finish it, or use another `external_id` and email.

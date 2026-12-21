@@ -3,14 +3,14 @@ title: "Retries, lists and limits"
 description: "Retry requests without starting a check twice, page through lists, poll for changes, stay under the rate limits, and store your own ids."
 ---
 
-The same rules apply to every `/v1` endpoint. Send bodies as JSON with `Content-Type: application/json`.
+The same rules apply to every `/api/customer/v1` endpoint. Send bodies as JSON with `Content-Type: application/json`.
 
 ## Retry safely
 
 Send an `Idempotency-Key` header with every `POST`. A new UUID for each thing you want to do works well. The longest key accepted is 255 characters.
 
 ```bash
-curl -X POST "$VITAY_API/v1/reference_checks" \
+curl -X POST "$VITAY_API/api/customer/v1/reference_checks" \
   -H "Authorization: Bearer $VITAY_API_KEY" \
   -H "Content-Type: application/json" \
   -H "Idempotency-Key: 0f4c9a52-7d0e-4d0b-9a3f-2f1f8e6b7c11" \
@@ -27,7 +27,7 @@ If the connection drops, send the same request with the same key. Within 24 hour
 
 Refusals are replayed too. After a `4xx` other than `429`, use a new key for the next attempt, even if the body is the same. `429` and `5xx` answers aren't kept, so retry those with the same key.
 
-`PUT /v1/candidates/external/{external_id}` needs no key. Repeating it gives the same result.
+`PUT /api/customer/v1/candidates/external/{external_id}` needs no key. Repeating it gives the same result.
 
 ### What to retry
 
@@ -57,10 +57,10 @@ A check's references are the exception. They always come in one page, oldest fir
 
 ## Poll for changes
 
-`GET /v1/reference_checks` and `GET /v1/candidates` take `updated_since`, an ISO 8601 time. A check counts as updated when its status or progress changes, so one request tells you about every check that moved:
+`GET /api/customer/v1/reference_checks` and `GET /api/customer/v1/candidates` take `updated_since`, an ISO 8601 time. A check counts as updated when its status or progress changes, so one request tells you about every check that moved:
 
 ```bash
-curl "$VITAY_API/v1/reference_checks?updated_since=2026-12-01T14:00:00Z&limit=100" \
+curl "$VITAY_API/api/customer/v1/reference_checks?updated_since=2026-12-01T14:00:00Z&limit=100" \
   -H "Authorization: Bearer $VITAY_API_KEY"
 ```
 
