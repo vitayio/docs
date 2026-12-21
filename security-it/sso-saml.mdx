@@ -16,9 +16,8 @@ controlled from your IdP.
 
 Vitay's team:
 
-- creates the identity organization behind your account and records the email domains your people
-  sign in with (for example `acme.com`);
-- turns on **Sign in with SSO** for those domains;
+- sets up SSO for your firm and turns on **Sign in with SSO** for the email domains your people sign
+  in with (for example `acme.com`);
 - emails a setup invite to your first administrator. Following it signs them in with root recruiter
   access so they can open the SSO tab before SSO is live;
 - can make SSO required for your firm (see below).
@@ -37,8 +36,7 @@ Open **Configuration → Settings → SSO**. The **Single Sign-On** page has thr
 
 ![SCREENSHOT(sso-saml-settings-tab): The Single Sign-On tab in Configuration with the SSO Connections, SCIM Provisioning and Members sections](/images/placeholder.png)
 
-The tab appears only after Vitay has created your identity organization, and only root recruiters
-can open it.
+The tab appears only after Vitay has set up SSO for your firm, and only root recruiters can open it.
 
 ## How your team signs in
 
@@ -98,7 +96,7 @@ with SSO"*, and **Sign in with SSO** is the only way in. Ask
     You need the root recruiter role on this firm. Ask a root recruiter at your firm.
   </Accordion>
   <Accordion title="'No Stytch organization is provisioned for this hiring firm'">
-    Vitay hasn't created your identity organization yet. Contact
+    Vitay hasn't finished setting up SSO for your firm yet. Contact
     [hello@vitay.io](mailto:hello@vitay.io).
   </Accordion>
   <Accordion title="'Failed to load Stytch Admin Portal'">

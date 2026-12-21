@@ -81,8 +81,6 @@ it.
 - Once a reference is submitted, its link can't be used to change the answers.
 - Analytics, advertising and support-chat scripts load only after consent. See
   [Cookies and consent](/security-it/cookies-and-consent).
-- When Vitay support works in your account, the session is time-limited, recorded, and visible on
-  screen. See [Support Mode](/security-it/support-mode).
 
 ## Frequently asked questions
 
@@ -113,4 +111,4 @@ it.
   <Card title="Cookies and consent" icon="cookie-bite" href="/security-it/cookies-and-consent" />
 </CardGroup>
 
-{/* source: api app/models/purge_batch.rb, app/models/user.rb (PASSWORD_REQUIREMENTS, MAX_LOGIN_ATTEMPTS, PASSWORD_RESET_KEY_TTL, revoke_all_tokens! on deactivation), config/initializers/rack_attack.rb, app/controllers/api/v1/references_controller.rb ("Reference has already been filled"), app/controllers/concerns/impersonation_guard.rb; app projects/references/src/app/protected/recycle-bin/recycle-bin.component.ts (canPermanentlyDelete root only), shared/components/sidebar/candidate/details (Move to bin, Erase data), shared/components/sidebar/reference/question-set (Remove, Erase data), projects/references/src/assets/i18n/en.json (RECYCLE_BIN.*, BUTTONS.MOVE_TO_BIN, BUTTONS.ERASE_DATA, CANDIDATE.ANONYMIZE, REFERENCE.ANONYMIZE) */}
+{/* source: api app/models/purge_batch.rb, app/models/user.rb (PASSWORD_REQUIREMENTS, MAX_LOGIN_ATTEMPTS, PASSWORD_RESET_KEY_TTL, revoke_all_tokens! on deactivation), config/initializers/rack_attack.rb, app/controllers/api/v1/references_controller.rb ("Reference has already been filled"); app projects/references/src/app/protected/recycle-bin/recycle-bin.component.ts (canPermanentlyDelete root only), shared/components/sidebar/candidate/details (Move to bin, Erase data), shared/components/sidebar/reference/question-set (Remove, Erase data), projects/references/src/assets/i18n/en.json (RECYCLE_BIN.*, BUTTONS.MOVE_TO_BIN, BUTTONS.ERASE_DATA, CANDIDATE.ANONYMIZE, REFERENCE.ANONYMIZE) */}
